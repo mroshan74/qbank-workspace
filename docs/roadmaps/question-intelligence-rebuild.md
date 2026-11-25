@@ -1,14 +1,14 @@
 # Question intelligence, rebuilt
 
-**Status:** Phase 0 done (this file, 2026-11-26, on the root's `question-intelligence-rebuild` branch). Next: Phase 1, housekeeping.
+**Status:** Phases 0 and 1 done (2026-11-26). The roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Next: Phase 2, the surface review and placement.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
 - `qbank-api`: the API phases.
 - `qbank-admin`: the admin phases.
 - `qbank-writer`: Phases 1 and 19.
-- `qbank-deploy`: Phases 5, 6 and 20, for env keys and the runbook.
-- `qbank-learner`: handoff note only.
+- `qbank-deploy`: Phase 1 (the POC keys reverted on `main`), Phases 5, 6, 11 and 13 for env keys, and Phase 20 for the runbook.
+- `qbank-learner`: Phase 1 (the POC note reverted on `main`) and Phase 9 (the handoff note written again).
 - `qbank-homepage`: a copy check only, in Phase 20.
 
 > **One phase at a time. Each phase is one Claude session.** Every session follows the session protocol below. It starts with a brief and a discussion, and builds only after the owner has agreed. Do that **one** phase, tick its boxes, update this status header, report, and **stop**. Do not start the next phase unless explicitly told to. Tick a box only when the work is done **and** its docs are updated in the same change. Commit only on the owner's yes. Nothing is pushed, because a push deploys.
@@ -57,7 +57,7 @@ Owner, 2026-11-26. Do not reopen these without the owner.
 | R7 | **One flag gates every surface from the first phase.** `question-intelligence` gates every route and every panel, including Asked before, Questions that come back and `GET /analytics/questions/repeated`, which the POC left ungated. It never gates the queue. The flag's `apps` list names each app as that app starts reading it. |
 | R8 | **Dead POC parts are not carried:** `Entity.aliasOf`, `relation_type.shares_concept`, `relation_tier.human`, the duplicate `MATCH_TYPES`, the unused admin exports (`getGenerationKindLabel`, `getPatternSignalLabel`), and the `flagOn` and `enabled` options of `useQuestionRelations`. `OverlayCards` is carried only if Phase 2 gives a customer a place to see it. |
 | R9 | **Paid runs need a priced sample and the owner's yes.** This covers the embedding backlog, verdicts, the concept build and explanations. The POC's per-tick caps are kept. |
-| R10 | **Writer POC commits are reverted on writer `main` in Phase 1** (owner, 2026-11-26), as `git revert` commits so the history stays. This is the one commit on a trunk before Phase 20. It removes POC work and adds no rebuild work, so writer `main` matches `origin/main` in content again and stays pushable. The writer's rebuild branch is cut after the revert, and Phase 19 adds the lines back properly on it. |
+| R10 | **POC commits are reverted on writer, learner and deploy `main` in Phase 1** (owner, 2026-11-26; learner and deploy added at the Phase 1 brief), as `git revert` commits so the history stays. These are the only commits on a trunk before Phase 20. They remove POC work and add no rebuild work, so each `main` matches `origin/main` in content again and stays pushable. Each repo's rebuild branch is cut after its revert. The work comes back on the branches: the writer's lines in Phase 19, the learner's note in Phase 9, the deploy keys in Phases 5, 6, 11 and 13. |
 | R11 | **Learner screens are out of scope.** They sit behind the learner's design gates (hard rule 16) and get their own roadmap later. The public `GET /papers/patterns/:level` is still built, behind the flag, and the learner's handoff note is kept current. |
 | R12 | **Decision numbers.** 0083 and 0084 are ported with their numbers in Phase 15, 0083 marked superseded, so links keep resolving. Phase 2 writes a new decision, **0085**, for the rebuild's placement and scope. |
 
@@ -114,16 +114,29 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 
 **Brief to give:** the tags and branches about to be made, the five writer commits to revert, and the doc status lines to rewrite.
 
-- [ ] Tag `poc/question-intelligence-2026-11` in `qbank-api` and `qbank-admin` at the POC tips. Tags are not pushed.
-- [ ] Cut `question-intelligence-rebuild` from the trunk in `qbank-api` and `qbank-admin` (`master`), and in `qbank-learner` and `qbank-deploy` (`main`).
-- [ ] `qbank-writer` `main`: `git revert` b9b3368, cf22ed9, 0efff16, 4008954 and 1f7739c, newest first. Check that `pnpm check:drift` and `check:copy` pass against the API's `master` config. Then cut `question-intelligence-rebuild` from writer `main` (R10).
-- [ ] Root `CLAUDE.md`: replace the long question intelligence and knowledge graph paragraph with a short one: the POC on its tag, the rebuild per this file, and the current phase.
-- [ ] Root `INTEGRATION.md` "Question intelligence contract (0079)":
-  - The status line becomes: target contract, POC on its tag, each seam marked with the rebuild phase that builds it.
-  - Fix the POC's two wrong claims: the writer neither mirrors the relation enums nor has a panel.
-- [ ] `qbank-api` (rebuild branch) `doc/roadmaps/question-intelligence.md`: a status line pointing here; the Phase 1 findings carried over from the tag.
-- [ ] `qbank-learner/docs/todos/question-intelligence-patterns-handoff.md`: a line pointing here (Phase 9 builds the route).
-- [ ] Record the homepage stale-doc note (its Phase 6 is said to be uncommitted but is on main) for the homepage's own roadmap. Do not fix it here.
+**Decisions at the brief (2026-11-26):**
+- The brief found that learner `main` (3 commits: `d767e52`, `764a063`, `655579e`, the patterns handoff note) and deploy `main` (3 commits: `2933498`, `5091831`, `dfdb60a`, the `QUESTION_INTELLIGENCE_*` keys) also carried unpushed POC work. The owner chose to revert both like the writer's (R10 amended).
+- Each trunk gets one revert commit, not one per POC commit. The proof that a revert is clean is `git diff origin/main main` coming out empty, so the trunk is back to what is already pushed and passed CI. This replaces a drift check against the API's `master`, which no stack runs today.
+- The api's `.gitignore` gains `/work`, since `master` never had the POC's line and the Phase 1 measurements in `work/` showed up as untracked.
+- The api's `CLAUDE.md` needs no correction: on `master` it says nothing about question intelligence.
+
+- [x] Tag `poc/question-intelligence-2026-11` in `qbank-api` (`cd501a6`) and `qbank-admin` (`fbd9d5c`). Tags are not pushed.
+- [x] Cut `question-intelligence-rebuild` from the trunk in `qbank-api` and `qbank-admin` (`master`), and in `qbank-learner` and `qbank-deploy` (`main`, after their reverts).
+- [x] `qbank-writer` `main`: the 5 POC commits reverted in one commit (`deb2cd7`; newest first, `1f7739c, 4008954, cf22ed9, 0efff16, b9b3368`). `main`'s content equals `origin/main`. Then `question-intelligence-rebuild` was cut from writer `main` (R10).
+- [x] `qbank-learner` `main`: the 3 POC commits reverted (`f58dfab`); `qbank-deploy` `main`: the 3 POC commits reverted (`aade7e6`). Both equal `origin/main` in content.
+- [x] `qbank-api` `.gitignore` gains `/work` on the rebuild branch.
+- [x] Root `CLAUDE.md`: the long question intelligence and knowledge graph paragraph replaced by a short one: the POC on its tag, the branch rule, the rebuild per this file, and the current phase.
+- [x] Root `INTEGRATION.md` "Question intelligence contract (0079)":
+  - The status line becomes: target contract, POC on its tag, nothing on a trunk, and a table mapping each POC phase to the rebuild phase that builds it.
+  - The 0084 seam is marked rebuild Phases 15 to 18, and the 0083 one superseded.
+  - The POC's wrong writer claims are fixed: the writer neither mirrors the relation enums nor has a panel. The status line that said so was replaced.
+- [x] `qbank-api` (rebuild branch) `doc/roadmaps/question-intelligence.md`:
+  - a status line pointing here;
+  - the Phase 1 findings and the three calls carried over from the tag;
+  - each of Phases 2 to 6 headed with the rebuild phases that build it;
+  - the branch rule updated.
+- [x] Learner handoff note: no change. The revert removed it from learner `main` and the branch, and Phase 9 writes it again.
+- [x] The homepage stale-doc note is recorded under Phase 20's homepage check, not fixed here, because no homepage branch is cut for it.
 
 **Exit:**
 - Both tags exist.
@@ -206,7 +219,7 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - [ ] Incremental T0 and T1 edges and `recomputeRepeats`.
 - [ ] `GET /questions/:id/relations` (`question:read`) and `PATCH /question-relations/:id/review` (`question:moderate`), both behind the flag.
 - [ ] Rejected edges kept as tombstones, and the cap of 10 a type.
-- [ ] Env keys `QUESTION_INTELLIGENCE_QUEUE_ENABLED` and `_INTERVAL_MS`, commented out in `qbank-deploy/.env.example` and passed through in `compose.local.yml`.
+- [ ] Env keys `QUESTION_INTELLIGENCE_QUEUE_ENABLED` and `_INTERVAL_MS`, commented out in `qbank-deploy/.env.example` and passed through in `compose.local.yml`, on the deploy branch (POC `2933498`).
 - [ ] `probe:question-intelligence` v1 (two tenants, review, flag-off 404s), and the `check-organization-isolation` walk.
 - [ ] Docs: `doc/02`, `03`, `09`, `11`, the API `CLAUDE.md` environment section, and the `qbank-deploy` README.
 
@@ -284,7 +297,7 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - [ ] `pattern_snapshots`, `maintain` in the queue, and entity statistics.
 - [ ] `GET /analytics/patterns`, `GET /analytics/patterns/overlay` (404 for the vendor) and the public `GET /papers/patterns/:level` in `src/papers/`.
 - [ ] The `patternSignal` enum on config.
-- [ ] Refresh the learner handoff note.
+- [ ] Write the learner handoff note `qbank-learner/docs/todos/question-intelligence-patterns-handoff.md` again on the learner's branch (reverted in Phase 1; the POC version is `655579e`).
 - [ ] Docs, including the "before building a feature that reads patterns" checklist in `INTEGRATION.md`.
 
 **Exit:** 14 snapshots built on the stack; the overlay is built for a customer test organization; the learner route sends `Cache-Control` and an `ETag`; the probe covers the overlay's scoping.
@@ -319,6 +332,7 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - [ ] `POST /concepts/build` (`question:generate`), `GET /concepts` and `PATCH /concepts/:id/review` (`question:moderate`), vendor only and behind the flag.
 - [ ] The `conceptKind` and `conceptReviewStatus` enums.
 - [ ] `qi:export-concepts`, and the backtest's `--unit=concept`.
+- [ ] The env key `_CONCEPT_MODEL`, commented out in `qbank-deploy/.env.example` on the deploy branch (POC `dfdb60a`).
 - [ ] Docs.
 
 **Exit:** the sample shows no number merges; the snapshots carry `conceptForecast`; the probe covers vendor-only.
@@ -351,7 +365,7 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - [ ] The `explanationProvenanceStatus` and `generationKind` enums.
 - [ ] The permission.
 - [ ] The `qi:check-generated-guard` script.
-- [ ] The env keys `_EXPLAIN_MODEL` and `_GENERATE_MODEL`.
+- [ ] The env keys `_EXPLAIN_MODEL` and `_GENERATE_MODEL`, commented out in `qbank-deploy/.env.example` on the deploy branch (POC `5091831`).
 - [ ] Docs, including `doc/04` if the permission defaults change.
 
 **Exit:** on the owner's yes, a small priced run of explanations and one variant; a learner's render document leaves out the unreviewed explanation; the guard script passes.
@@ -458,7 +472,7 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - [ ] The probe, the isolation walk and `qi:backtest` all pass.
 - [ ] Every surface in the map is checked at its decided home, flag on and off.
 - [ ] Runbook in `qbank-deploy`: the env keys and the first-run order.
-- [ ] Check the homepage `/engine` and its foundry stage map against what is now built (claims only what is in production). The fix goes in the homepage's own roadmap.
+- [ ] Check the homepage `/engine` and its foundry stage map against what is now built (claims only what is in production). The fix goes in the homepage's own roadmap. Also hand over the stale note found in Phase 1: the homepage-polish roadmap's status, its README index and the root `CLAUDE.md` still call its Phase 6 uncommitted, but it is on homepage `main` (`fc28eaa`).
 - [ ] On the owner's yes, merge `question-intelligence-rebuild` into its trunk in every repo that has it, together (`master` for api and admin, `main` for the rest). Delete the POC branches only on the owner's yes; the tag stays.
 - [ ] Root `CLAUDE.md` and `INTEGRATION.md` set to built; this roadmap marked complete.
 
