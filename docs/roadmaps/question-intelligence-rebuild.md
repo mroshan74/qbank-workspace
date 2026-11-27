@@ -1,6 +1,6 @@
 # Question intelligence, rebuilt
 
-**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Next: Phase 3, the API foundation.
+**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Next: Phase 4, the lease queue, the free work and the option entities.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
@@ -195,16 +195,33 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 - The relation types kept (R18): `exact_duplicate`, `same_question_other_options` and `conflicting_answer` from the hash checks now; `near_duplicate`, `variant_of` and `later_asked_in_paper` from Phase 17. `same_answer_same_subtopic` and `same_option_set` are not relation types (R8).
 - No user-facing route in this phase: the word-for-word Repeats view was dropped (R18).
 
-- [ ] `text-normalise.ts` with `NORM_VERSION` and the generic-option rules.
-- [ ] `Question.fingerprints` and `Question.intelligence { repeatCount, firstAskedAt, lastAskedAt, computedAt }`, derived on all three write paths, and `intelligence` on the question routes.
-- [ ] The fingerprint indexes, and the `$text` index removed.
-- [ ] The `QuestionIntelligenceModule` skeleton with `question_relations` (`a < b`, unique `{a, b, type}`).
-- [ ] The `relationType`, `relationTier` and `relationReviewStatus` enums: four-export blocks on `/api/config`, without the dropped and dead values (R8).
-- [ ] `FEATURE_FLAGS.QUESTION_INTELLIGENCE` (`apps: ['api', 'admin']`, default `false`).
-- [ ] `pnpm run qi:relations` (report-only without `--apply`, throttled to 60 writes a second).
-- [ ] Docs: `doc/02`, `03`, `10`, `ARCHITECTURE.md`, the API `CLAUDE.md` question intelligence rules, and `INTEGRATION.md` (data, enum and flag seams).
+**Decisions at the brief (2026-11-27):**
+- **`NORM_VERSION` restarts at 1** on the rebuilt bank, carrying the POC's final (version 3) rules; the POC's three versions are kept as history in the file's comment.
+- **The relation enums stay internal** (in `enums.ts`, not on `/api/config`) until Phase 18's Related tab renders them, as the POC did. This replaces the box's "on `/api/config`".
+- **The tier enum is `T0`, `T2`, `T3`:** `T1` and `human` go with the dropped relation types (R8).
+- **`conflicting_answer` is written by the hash pass** (same text and options, a different answer): 0 on the seed, kept as a data-quality guard for new papers.
+- **Verification on a fresh bank:** the stack's database, which still held the POC's results, is dumped whole to `qbank-api/work/` (git-ignored) and then dropped and reseeded.
+- **For Phase 4's brief:** the normaliser treats an option of digits only as generic, so a year ("1947") never becomes an entity.
+
+- [x] `text-normalise.ts` with `NORM_VERSION` 1 and the generic-option rules (identical to the POC's final rules, checked line by line).
+- [x] `Question.fingerprints` and `Question.intelligence { repeatCount, firstAskedAt, lastAskedAt, computedAt }`, derived on all three write paths, and `intelligence` on the question routes.
+- [x] The fingerprint indexes, and the `$text` index removed.
+- [x] The `QuestionIntelligenceModule` skeleton with `question_relations` (`a < b`, unique `{a, b, type}`).
+- [x] The `relationType`, `relationTier` and `relationReviewStatus` enums: four-export blocks, internal-only until Phase 18 (decided at the brief), without the dropped and dead values (R8).
+- [x] `FEATURE_FLAGS.QUESTION_INTELLIGENCE` (`apps: ['api', 'admin']`, default `false`).
+- [x] `pnpm run qi:relations` (report-only without `--apply`, throttled to 60 writes a second), writing `conflicting_answer` beside the two kept types.
+- [x] Docs: `doc/02`, `03`, `09`, `10`, `ARCHITECTURE.md`, the API `CLAUDE.md` (module, command, the question intelligence rules), and `INTEGRATION.md` (a rebuild-progress note for the data, enum and flag seams).
 
 **Exit:** on the stack, `qi:relations --apply` writes the fingerprints and reproduces the POC's hash counts (21 `exact_duplicate`, 42 `same_question_other_options`); no custom paper is in any edge.
+
+**Verified (2026-11-27):**
+- The POC's database was dumped whole (36 collections, 18 MB, a dry-run restore read every one) to `qbank-api/work/poc-db-dump/qbank-poc-2026-11-27.archive.gz`, then dropped; the api image was rebuilt from the rebuild branch and the bank reseeded from the v3 files (163 papers, 14,858 questions).
+- Every question carries fingerprints at `NORM_VERSION` 1 straight from the seeder's upsert; the fingerprint indexes exist and there is no text index; 3,892 option sets are generic.
+- `qi:relations --apply`: 13 `exact_duplicate`, 42 `same_question_other_options` (the POC's figure), no `conflicting_answer`, 104 questions asked in more than one paper (the POC's figure), 14,858 intelligence rows in 263 s at 60 writes a second. A second run writes nothing. All 104 edge questions are on original exam papers; no edge is scoped to an organization.
+- **Why 13 and not 21:** the trunk's v3 seed holds fewer word-for-word duplicates. Run over the POC's own questions (restored into a scratch database, since dropped), the new code finds the POC's 21 previous-year duplicate groups exactly, so the normaliser is unchanged.
+- HTTP on `:8080`: `GET /questions/:id` and `GET /questions` carry `intelligence` and expose neither the fingerprints nor the plain mirrors; the flag answers `false`; the relation enums are not on `/api/config`.
+- `pnpm run build` and lint on every changed file are clean.
+- The stack's QA fixture accounts (`qaowner`, `qamember` and the rest) went with the dropped database; they are in the dump if a later phase needs them.
 
 ## Phase 4: API, the lease queue, the free work and the option entities
 
