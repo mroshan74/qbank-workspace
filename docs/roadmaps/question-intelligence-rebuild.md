@@ -1,19 +1,19 @@
 # Question intelligence, rebuilt
 
-**Status:** Phases 0 and 1 done (2026-11-26). The roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Next: Phase 2, the surface review and placement.
+**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Next: Phase 3, the API foundation.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
 - `qbank-api`: the API phases.
 - `qbank-admin`: the admin phases.
-- `qbank-writer`: Phases 1 and 19.
-- `qbank-deploy`: Phase 1 (the POC keys reverted on `main`), Phases 5, 6, 11 and 13 for env keys, and Phase 20 for the runbook.
-- `qbank-learner`: Phase 1 (the POC note reverted on `main`) and Phase 9 (the handoff note written again).
-- `qbank-homepage`: a copy check only, in Phase 20.
+- `qbank-writer`: Phases 1 and 21.
+- `qbank-deploy`: Phase 1 (the POC keys reverted on `main`), Phases 4, 9, 17 and 19 for env keys, Phase 10 for the bundle in the bootstrap, and Phase 22 for the runbook.
+- `qbank-learner`: Phase 1 only (the POC note reverted on `main`). Nothing ships to the learner app (R11); its rebuild branch is deleted in Phase 22.
+- `qbank-homepage`: a copy check only, in Phase 22.
 
 > **One phase at a time. Each phase is one Claude session.** Every session follows the session protocol below. It starts with a brief and a discussion, and builds only after the owner has agreed. Do that **one** phase, tick its boxes, update this status header, report, and **stop**. Do not start the next phase unless explicitly told to. Tick a box only when the work is done **and** its docs are updated in the same change. Commit only on the owner's yes. Nothing is pushed, because a push deploys.
 >
-> **Every change is made on the branch `question-intelligence-rebuild`, in every repo, never on `master` or `main`** (R2). Before the first change in a repo, cut that branch from the repo's trunk (`repos.json` names it). The trunks stay as they are until Phase 20 merges every repo's branch together.
+> **Every change is made on the branch `question-intelligence-rebuild`, in every repo, never on `master` or `main`** (R2). Before the first change in a repo, cut that branch from the repo's trunk (`repos.json` names it). The trunks stay as they are until Phase 22 merges every repo's branch together.
 
 ## Context
 
@@ -49,17 +49,25 @@ Owner, 2026-11-26. Do not reopen these without the owner.
 | # | Decision |
 |---|---|
 | R1 | **The POC is a frozen reference, never merged.** In Phase 1, tag it `poc/question-intelligence-2026-11` in `qbank-api` (tip `cd501a6`) and `qbank-admin` (tip `fbd9d5c`). Read it with `git show poc/question-intelligence-2026-11:<path>`. Nobody commits to that branch again. |
-| R2 | **One branch name in every repo; the trunks stay untouched** (owner, 2026-11-26). Every repo the rebuild touches works on a branch named `question-intelligence-rebuild`, cut from its own trunk before its first change: `master` for `qbank-api` and `qbank-admin`, `main` for `qbank-writer`, `qbank-learner`, `qbank-deploy`, `qbank-homepage` and this root repo. The root's branch was cut in Phase 0 and holds this file. Phase 1 cuts it in the other repos already named; any other repo gets it before its first change. No commit lands on a `master` or `main` until Phase 20, when every branch is merged into its trunk together, on the owner's yes. The one exception is R10. |
+| R2 | **One branch name in every repo; the trunks stay untouched** (owner, 2026-11-26). Every repo the rebuild touches works on a branch named `question-intelligence-rebuild`, cut from its own trunk before its first change: `master` for `qbank-api` and `qbank-admin`, `main` for `qbank-writer`, `qbank-learner`, `qbank-deploy`, `qbank-homepage` and this root repo. The root's branch was cut in Phase 0 and holds this file. Phase 1 cuts it in the other repos already named; any other repo gets it before its first change. No commit lands on a `master` or `main` until Phase 22, when every branch is merged into its trunk together, on the owner's yes. The one exception is R10. |
 | R3 | **Vertical slices** (owner's choice). Each capability gets an API session, then its admin session. A UI discussion may still change the API contract before the next capability starts. |
 | R4 | **API ported, UI rebuilt.** The API phases port the POC files with a review pass: names, dead fields, duplicated constants, docs. The admin phases use the POC only to show what a feature does. Their layout, placement and components come from that phase's brief and `qbank-admin/DESIGN.md`. |
 | R5 | **0079 stands.** QI1 to QI10, the Phase 1 findings ($0.56 measured, the thresholds of 0.75 and 0.80 with the same answer and the same numbers, `text-embedding-3-large` cut to 256 dims, int8 storage, no cross-language matching) and the backtest table are cited, not re-run. The PC experiment scripts (`scripts/qi-seed-*.cjs`, `qi-lib.cjs`) stay on the tag and are not ported. |
 | R6 | **Only the final forms of the fixes are carried:** normaliser rules as of `NORM_VERSION` 3 (the generic-option word list, decimals and times kept whole), concept prompt `qi-concept-v2` with the bare-figure guard (`carriesQualifier`), and the 0084 graphology map. Not rebuilt: the 0083 hand-drawn renderer, the classic map, the growth replay and scrubber, and the one-off data repairs. The database is rebuilt, so there are no migrations. |
 | R7 | **One flag gates every surface from the first phase.** `question-intelligence` gates every route and every panel, including Asked before, Questions that come back and `GET /analytics/questions/repeated`, which the POC left ungated. It never gates the queue. The flag's `apps` list names each app as that app starts reading it. |
-| R8 | **Dead POC parts are not carried:** `Entity.aliasOf`, `relation_type.shares_concept`, `relation_tier.human`, the duplicate `MATCH_TYPES`, the unused admin exports (`getGenerationKindLabel`, `getPatternSignalLabel`), and the `flagOn` and `enabled` options of `useQuestionRelations`. `OverlayCards` is carried only if Phase 2 gives a customer a place to see it. |
-| R9 | **Paid runs need a priced sample and the owner's yes.** This covers the embedding backlog, verdicts, the concept build and explanations. The POC's per-tick caps are kept. |
-| R10 | **POC commits are reverted on writer, learner and deploy `main` in Phase 1** (owner, 2026-11-26; learner and deploy added at the Phase 1 brief), as `git revert` commits so the history stays. These are the only commits on a trunk before Phase 20. They remove POC work and add no rebuild work, so each `main` matches `origin/main` in content again and stays pushable. Each repo's rebuild branch is cut after its revert. The work comes back on the branches: the writer's lines in Phase 19, the learner's note in Phase 9, the deploy keys in Phases 5, 6, 11 and 13. |
-| R11 | **Learner screens are out of scope.** They sit behind the learner's design gates (hard rule 16) and get their own roadmap later. The public `GET /papers/patterns/:level` is still built, behind the flag, and the learner's handoff note is kept current. |
-| R12 | **Decision numbers.** 0083 and 0084 are ported with their numbers in Phase 15, 0083 marked superseded, so links keep resolving. Phase 2 writes a new decision, **0085**, for the rebuild's placement and scope. |
+| R8 | **Dead POC parts are not carried:** `Entity.aliasOf`, `relation_type.shares_concept`, `relation_tier.human`, the relation types `same_answer_same_subtopic` and `same_option_set` (dropped by R18), the duplicate `MATCH_TYPES`, the unused admin exports (`getGenerationKindLabel`, `getPatternSignalLabel`), and the `flagOn` and `enabled` options of `useQuestionRelations`. `OverlayCards` is carried: Phase 2 gave a customer a place to see it (R14). |
+| R9 | **Paid runs need a priced sample and the owner's yes.** This covers embeddings, verdicts, concepts and explanations. The POC's per-tick caps are kept. Since Phase 2 the product enforces it: paid work happens only in a run a person starts (R15). |
+| R10 | **POC commits are reverted on writer, learner and deploy `main` in Phase 1** (owner, 2026-11-26; learner and deploy added at the Phase 1 brief), as `git revert` commits so the history stays. These are the only commits on a trunk before Phase 22. They remove POC work and add no rebuild work, so each `main` matches `origin/main` in content again and stays pushable. Each repo's rebuild branch is cut after its revert. The work comes back on the branches: the writer's lines in Phase 21 and the deploy keys in Phases 4, 9, 17 and 19. The learner's note does not come back (R11). |
+| R11 | **Nothing ships to the learner app** (owner, 2026-11-27, amending the first form of this decision). The rebuild serves the admin, organizations and clients only. The public `GET /papers/patterns/:level` and the learner's handoff note are not built; learner surfaces are a separate feature later, behind the learner's design gates (hard rule 16). The one rule that still reaches a learner is the API's: an unreviewed explanation is never rendered to anyone outside the review queue (Phase 19). |
+| R12 | **Decision numbers.** 0083 and 0084 are ported with their numbers in Phase 13, 0083 marked superseded, so links keep resolving. Phase 2 writes a new decision, **0086**, for the rebuild's placement and scope (0085 went to the learner downloads by district on the trunk, 2026-11-27, which kept 0083 and 0084 free for this rebuild). |
+| R13 | **Creating new questions from an existing one is deferred** (owner, 2026-11-27): Generate variants and New distractors. It waits in `qbank-api/doc/to-dos/question-intelligence-opportunities.md`. Explanations stay. With it go the `generated` source type, the `generationKind` enum, the generated-question guard and the writer's `SOURCE_TYPE.GENERATED`. |
+| R14 | **One Intelligence menu** (owner, 2026-11-27; name chosen from Intelligence, Exam intelligence, Insights and Question intelligence). A top-level item in the admin's Main menu, beside Analytics, holding Overview, Runs, Patterns, Knowledge graph, Concepts and Explanations, so the engine is checked and verified in one place. A customer sees Patterns only, showing their own bank. A surface may move to a better place later. The Asked before chip and Related questions stay on the question. |
+| R15 | **Free work automatic, paid work by run, in Batch or Queue, with a model per stage** (owner, 2026-11-27). On publish and promote the queue does only what costs nothing: fingerprints, the hash relations and the option entities. Embeddings, verdicts, concepts and explanations run only in a run someone starts, like an AI classifier run: over exam papers, chosen questions or a filter, with a cost preview, history, progress, cancel and retry. A run is sent either as a **Batch** (OpenAI's Batch API: about half the price, back within 24 hours) or through the **Queue** (direct calls, minutes), and each stage's model is picked from presets. Exam Papers and the question drawer get a Run intelligence action. |
+| R16 | **Results kept as a seed bundle in `data/`** (owner, 2026-11-27). `pnpm run qi:export` writes a versioned bundle beside the question seed files, committed, and the seed step (and so the server's bootstrap) reads it back. It holds only what costs money or a person's time: embeddings, model verdicts, every reviewer's confirm or reject, concepts and explanations. The rest is rebuilt from the questions. Each row carries its question's text hash, and a changed question is queued again rather than trusted. |
+| R17 | **Every other surface takes the place proposed at the walk** (2026-11-27), except where R18 changed it. Each may still be changed at its own phase's brief. |
+| R18 | **Ordered by measured value** (owner, 2026-11-27). On the seed the POC's word-for-word repeats touched 104 questions, while same-fact matching touched 1,067, and the patterns and concepts carried the backtested signal. So: patterns first, then runs and concepts, then the knowledge graph, then same-fact repeats and Related questions, explanations last. The word-for-word Repeats view ("Questions that come back") is dropped; `same_answer_same_subtopic` and `same_option_set` are no longer relation types; Asked before counts same-fact matches, not wording only. Phase 2's table holds the figures. |
+| R19 | **Prompts are viewable, versioned in code** (owner, 2026-11-27). Each stage's prompt lives in code with a version; the admin shows each stage's current prompt and, on every concept, verdict and explanation, the prompt used (version and the exact inputs sent). Prompts are not edited in the admin: a change is a code change with a new version and a priced sample. The explanation prompt is rewritten before any run, because the POC's explanations restated the question with its answer. |
+| R20 | **Cross-language matching and Atlas Vector Search wait** (owner, 2026-11-27) in the opportunities to-do, with the translate-first plan for Malayalam and English twins. Concepts already join the two languages at the option level for the patterns. |
 
 ## Session protocol (every phase)
 
@@ -81,24 +89,28 @@ Owner, 2026-11-26. Do not reopen these without the owner.
 
 ## Surface map (POC home → decided home)
 
-Filled in Phase 2. Each UI phase re-confirms its row at the brief.
+Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its row at the brief.
 
-| Surface | Audience | POC home | To discuss | Decided |
+| Surface | Audience | POC home | Decided home | Phase |
 |---|---|---|---|---|
-| Asked before (N) chip | staff | Questions rows and cards, the editor's bank card (raw palette pill) | same places; drawer header | |
-| Questions that come back | vendor, `analytics:view` | Analytics › Question bank › Topics, a card | Topics card; its own tab; part of Patterns | |
-| Related questions | staff, `question:read` | drawer, third tab | drawer tab; a section under the content; the paper editor | |
-| Confirm or reject a relation | `question:moderate` | inline in that tab | inline; a queue for the verdict band (none in the POC) | |
-| Generate variants and new distractors | vendor, `question:generate` | drawer footer | footer; overflow menu; Related tab | |
-| Patterns (vendor) | vendor, `analytics:view` | Analytics › Question bank › Patterns tab (stacked cards) | tab; its own Analytics child; a view on the Knowledge graph page | |
-| Our bank against the patterns (customer overlay) | customer staff | unreachable (vendor-only route) | Dashboard card; an Analytics child for customers; a My Workspace page | |
-| Later asked in a paper | vendor | a Patterns card | | |
-| Explanations queue | vendor, `question:publish` | Manage › AI › Explanations | AI group; beside Review | |
-| Concepts queue | vendor, `question:moderate` | Manage › AI › Concepts | AI group; inside the Knowledge graph page | |
-| Knowledge graph page (Map and Explorer) | vendor, `analytics:view` | Main, after Dashboard | Main; under Analytics | |
-| Queue health and spend | superadmin | none (ops probe only) | a card on Manage › AI; Feature flags page | |
-| Writer: Asked before and Previous years lines | writer | AdditionalInfo lines | | |
-| Learner pattern screens | learner | not built | own roadmap (R11) | |
+| The Intelligence menu | vendor staff; customers see Patterns only | none: surfaces spread over Analytics, Manage › AI and Main | **A top-level item in Main, beside Analytics** (R14) | 7 |
+| Patterns (vendor) | vendor, `analytics:view` | Analytics › Question bank › Patterns tab (stacked cards) | **Intelligence › Patterns**, redesigned so the forecast leads | 7 |
+| Our bank against the patterns (customer overlay) | customer staff | unreachable (vendor-only route) | **Intelligence › Patterns, the customer's view** | 7 |
+| Intelligence overview (queue health and spend) | vendor staff | none (ops probe only) | **Intelligence › Overview** | 11 |
+| Runs (prepare, Batch or Queue, model per stage, history, cost) and each stage's prompt | vendor staff | none: the queue ran by itself | **Intelligence › Runs**, plus Run intelligence on Exam Papers and in the drawer (R15, R19) | 11 |
+| Concepts queue, with prompt used | vendor, `question:moderate` | Manage › AI › Concepts | **Intelligence › Concepts** | 12 |
+| Knowledge graph page (Map) | vendor, `analytics:view` | Main, after Dashboard | **Intelligence › Knowledge graph** | 14 |
+| Concept explorer | vendor | the graph page's second view | Kept, the graph page's second view | 15 |
+| Present, Focus, What stands out, Stops | vendor | built, never reviewed | All four kept, inside the graph page | 16 |
+| Related questions | staff, `question:read` | drawer, third tab | Drawer, third tab | 18 |
+| Confirm or reject a relation | `question:moderate` | inline in that tab | Inline in that tab; **no separate queue** | 18 |
+| Asked before (N) chip | staff | Questions rows and cards, the editor's bank card (raw palette pill); counted word-for-word repeats | Rows, cards, the editor's bank card (on tokens) **and the drawer header**; **counts same-fact matches** (R18) | 18 |
+| Explanations queue, with prompt used | vendor, `question:publish` | Manage › AI › Explanations | **Intelligence › Explanations** | 20 |
+| Writer: Asked before and Previous years lines | writer | AdditionalInfo lines | Two lines under the writer's question; no relations panel | 21 |
+| Questions that come back (word for word) | vendor, `analytics:view` | Analytics › Question bank › Topics, a card | **Dropped** (R18) | none |
+| Later asked in a paper | vendor | a Patterns card | **Not a surface yet**: 6 matches on the seed (R18); the relation still shows on the question's Related tab | none |
+| Generate variants and new distractors | vendor, `question:generate` | drawer footer | **Deferred** (R13) | none |
+| Learner pattern screens | learner | not built | **Not in this rebuild** (R11) | none |
 
 ---
 
@@ -128,15 +140,15 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - [x] Root `CLAUDE.md`: the long question intelligence and knowledge graph paragraph replaced by a short one: the POC on its tag, the branch rule, the rebuild per this file, and the current phase.
 - [x] Root `INTEGRATION.md` "Question intelligence contract (0079)":
   - The status line becomes: target contract, POC on its tag, nothing on a trunk, and a table mapping each POC phase to the rebuild phase that builds it.
-  - The 0084 seam is marked rebuild Phases 15 to 18, and the 0083 one superseded.
+  - The 0084 seam is marked with its rebuild phases (13 to 16 since Phase 2's reordering), and the 0083 one superseded.
   - The POC's wrong writer claims are fixed: the writer neither mirrors the relation enums nor has a panel. The status line that said so was replaced.
 - [x] `qbank-api` (rebuild branch) `doc/roadmaps/question-intelligence.md`:
   - a status line pointing here;
   - the Phase 1 findings and the three calls carried over from the tag;
   - each of Phases 2 to 6 headed with the rebuild phases that build it;
   - the branch rule updated.
-- [x] Learner handoff note: no change. The revert removed it from learner `main` and the branch, and Phase 9 writes it again.
-- [x] The homepage stale-doc note is recorded under Phase 20's homepage check, not fixed here, because no homepage branch is cut for it.
+- [x] Learner handoff note: no change. The revert removed it from learner `main` and the branch, and since Phase 2 it does not come back (R11).
+- [x] The homepage stale-doc note is recorded under Phase 22's homepage check, not fixed here, because no homepage branch is cut for it.
 
 **Exit:**
 - Both tags exist.
@@ -147,241 +159,206 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 
 ## Phase 2: Surface review and placement (discussion; docs only)
 
-**Brief to give:**
-- Walk the POC on the prod-parity stack (check out the tag in api and admin, `compose.local.yml up --build`, seed, then `qi:relations --apply`).
-- Go surface by surface through the map above, with an ASCII or HTML mockup for each new layout.
-- **Owner's calls:**
-  - keep, change or drop each surface;
-  - where it lives;
-  - the customer overlay's home;
-  - whether there is a relations review queue;
-  - which knowledge graph workspace extras stay (present, focus, what stands out, stops).
+**Brief to give:** walk the POC on the prod-parity stack, surface by surface, and settle each one's fate and home.
 
-- [ ] The surface map's "Decided" column filled in.
-- [ ] `qbank-api` decision **0085** "Question intelligence rebuild: scope and placement" (Context → Decision → Why → Trade-offs), indexed in `doc/README.md` and `ARCHITECTURE.md`.
-- [ ] Each later phase's "Where" amended to match.
-- [ ] If the restyle needs new admin conventions, add a `qbank-admin/DESIGN.md` note (for example, reuse the §6.13 showpiece exception for the Knowledge graph page only).
+**Decisions at the brief (2026-11-27):**
+- The walk ran as a private review page (screenshots of 18 surfaces taken with Playwright from the POC built off its tag, on the stack's existing POC data, no spend) plus the live stack on `:8080`. The page saved no picks; the owner answered in chat, in two rounds (R11 and R13 to R20).
+- **What the POC produced on the seed** (measured on the stack's database, 14,870 published previous-year questions), which set the order of the phases (R18):
 
-**Exit:** every row of the map has a decided home, and 0085 is written. Back the build tags out of the stack.
+  | Output | Measured | Value |
+  |---|---|---|
+  | Word for word (same text and options; same text, other distractors) | 21 + 42 pairs; 104 questions (0.7%) with a repeat count | Thin |
+  | Same answer in the same subtopic | 3,033 pairs | Mostly noise: the same answer is not the same question |
+  | Same four options | 620 pairs | An input to the option-family signal only |
+  | Same fact in other words (embeddings, then model verdicts) | 1,342 near duplicates and 194 variants, touching 1,067 questions (7%) | The real repeat detection |
+  | Patterns per level | 4,166 options in two or more papers, 1,088 the answer in two or more; the backtest beat a plain frequency ranking | The strongest output |
+  | Concepts | 3,538, of which 477 merge spellings (Malayalam and English names joined); 170 reviewed | High: one fact counted once |
+  | Added here, then asked in a paper | 6 | Too little data yet |
+  | Explanations | 2 written; they restate the question with the answer | Unproven until the prompt is rewritten |
 
-## Phase 3: API, the foundation (fingerprints and word-for-word repeats)
+- The admin's `DESIGN.md` needs nothing now: the Intelligence menu follows the existing navigation rules, and the Knowledge graph's showpiece exception (on the tag, `DESIGN.md` §6.13) is carried by Phase 14.
 
-**POC reference:** `323a232`, from these files: `src/common/text-normalise.ts`, `src/questions/schemas/question/{fingerprints,intelligence}.schema.ts`, `helpers/question-content.ts` (`deriveFingerprints`), `src/question-intelligence/schemas/question-relation/`, `src/scripts/build-question-relations.ts`, and the analytics `questions/repeated` route.
+- [x] The surface map's "Decided" column filled in.
+- [x] `qbank-api` decision **0086** "Question intelligence is rebuilt under one Intelligence menu, paid work runs only when someone starts it, and its results are kept as a seed bundle", indexed in `doc/README.md` and `ARCHITECTURE.md`.
+- [x] `qbank-api` `doc/to-dos/question-intelligence-opportunities.md`: creating new questions from an existing one (R13), cross-language matching and vector search set out in full (R20), the learner surfaces (R11), and the homepage check; indexed in `doc/README.md`.
+- [x] The phases reordered by value and renumbered 0 to 22 (R18), each later phase's "Where" amended to match.
+- [x] The stack moved back off the POC tag: api and admin on `question-intelligence-rebuild`, both images rebuilt from it.
+
+**Exit:** every row of the map has a decided home, 0086 is written, and the stack runs the rebuild branches again.
+
+## Phase 3: API, the foundation (normaliser, fingerprints, the module)
+
+**POC reference:** `323a232`, from these files: `src/common/text-normalise.ts`, `src/questions/schemas/question/{fingerprints,intelligence}.schema.ts`, `helpers/question-content.ts` (`deriveFingerprints`), `src/question-intelligence/schemas/question-relation/` and `src/scripts/build-question-relations.ts`.
 
 **Brief to give:**
 - The normaliser at the v3 rules (R6). Discuss whether to restart `NORM_VERSION` at 1 on the fresh database or keep 3 to match the POC artefacts (recommended: keep 3).
-- The `intelligence` fields this phase writes.
-- Gating the repeated route with the flag (R7).
+- The relation types kept (R18): `exact_duplicate`, `same_question_other_options` and `conflicting_answer` from the hash checks now; `near_duplicate`, `variant_of` and `later_asked_in_paper` from Phase 17. `same_answer_same_subtopic` and `same_option_set` are not relation types (R8).
+- No user-facing route in this phase: the word-for-word Repeats view was dropped (R18).
 
 - [ ] `text-normalise.ts` with `NORM_VERSION` and the generic-option rules.
-- [ ] `Question.fingerprints` and `Question.intelligence { repeatCount, firstAskedAt, lastAskedAt, computedAt }`, derived on all three write paths.
+- [ ] `Question.fingerprints` and `Question.intelligence { repeatCount, firstAskedAt, lastAskedAt, computedAt }`, derived on all three write paths, and `intelligence` on the question routes.
 - [ ] The fingerprint indexes, and the `$text` index removed.
 - [ ] The `QuestionIntelligenceModule` skeleton with `question_relations` (`a < b`, unique `{a, b, type}`).
-- [ ] The `relationType`, `relationTier` and `relationReviewStatus` enums: four-export blocks on `/api/config`, without the dead values (R8).
+- [ ] The `relationType`, `relationTier` and `relationReviewStatus` enums: four-export blocks on `/api/config`, without the dropped and dead values (R8).
 - [ ] `FEATURE_FLAGS.QUESTION_INTELLIGENCE` (`apps: ['api', 'admin']`, default `false`).
 - [ ] `pnpm run qi:relations` (report-only without `--apply`, throttled to 60 writes a second).
-- [ ] `GET /analytics/questions/repeated` (`analytics:view` plus `@RequireFeature`).
-- [ ] `intelligence` on the question routes.
-- [ ] Docs: `doc/02`, `03`, `09`, `10`, `ARCHITECTURE.md`, the API `CLAUDE.md` question intelligence rules, and `INTEGRATION.md` (data, endpoint, enum and flag seams).
+- [ ] Docs: `doc/02`, `03`, `10`, `ARCHITECTURE.md`, the API `CLAUDE.md` question intelligence rules, and `INTEGRATION.md` (data, enum and flag seams).
 
-**Exit:** on the stack, `qi:relations --apply` reproduces the POC's counts (21 `exact_duplicate`, 42 `same_question_other_options`, 621 `same_option_set`, 3,053 `same_answer_same_subtopic`); the route answers 404 with the flag off and groups with it on; no custom paper is in any group.
+**Exit:** on the stack, `qi:relations --apply` writes the fingerprints and reproduces the POC's hash counts (21 `exact_duplicate`, 42 `same_question_other_options`); no custom paper is in any edge.
 
-## Phase 4: Admin, Asked before and Questions that come back
+## Phase 4: API, the lease queue, the free work and the option entities
 
-**POC reference:** `ad8bcc8`, from these files: `AskedBeforeBadge.jsx`, `lib/questionIntelligence.js`, `RepeatedQuestionsTable.jsx` and `useTopics.js`.
-
-**Brief to give:** both surfaces at their Phase 2 homes, both behind the flag, and the editor pill on tokens rather than `bg-emerald-*`.
-
-- [ ] `FLAGS.QUESTION_INTELLIGENCE`, the mirrored enums and their labels, and drift manifest entries.
-- [ ] `API_PATHS` and the service functions.
-- [ ] The Asked before chip (rows, cards, the editor's bank card), and `toEditorQuestion` passing `intelligence` through.
-- [ ] Questions that come back, with its three-way match switch, at its decided home.
-- [ ] Docs: `docs/features/question-management.md`, `analytics-dashboard.md`, `question-paper-editor.md`, the shared-atoms manifest and `docs/arch/01-service-layer.md`.
-
-**Exit:**
-- With the flag off, nothing shows. With it on, both surfaces show on the stack's :8080 build.
-- `lint`, `check:copy` and `check:drift` are clean.
-
-## Phase 5: API, the lease queue and the relations routes (hash tiers incremental)
-
-**POC reference:** `de208d5` (queue and jobs half), from these files: `question-intelligence-queue.service.ts`, `question-intelligence-jobs.service.ts`, `schemas/question-intelligence-job/`, `question-intelligence.constants.ts`, the `hashEdges`, `listRelations` and `review` parts of `question-intelligence.service.ts`, `question-intelligence.controller.ts` and `probe-question-intelligence.ts`.
+**POC reference:** `de208d5` (queue and jobs half) and `bd26248` (entities half), from these files: `question-intelligence-queue.service.ts`, `question-intelligence-jobs.service.ts`, `schemas/question-intelligence-job/`, `question-intelligence.constants.ts`, the `hashEdges` part of `question-intelligence.service.ts`, `schemas/entity/`, `schemas/entity-edge/` and `question-entity.service.ts`.
 
 **Brief to give:**
-- The queue's tick order and caps.
-- One instance only (an in-process guard).
-- Enqueue on publish and promote, never awaited.
+- The queue's tick order and caps; one instance only (an in-process guard).
+- What runs on publish and promote, never awaited, and costing nothing (R15): fingerprints, the hash relations, `recomputeRepeats`, and attaching each question's option entities. Nothing paid is queued from a publish.
 - The backlog scan.
-- Splitting the POC's 1,108-line service into index, relations and review services.
+- Splitting the POC's 1,108-line service into index, relations and entity services, ready for the run stages of Phase 8.
+- Moving `ENTITY_EDGE_TYPES` into `enums.ts` as an internal block.
 
-- [ ] The jobs collection with leases.
-- [ ] The queue on `SchedulerRegistry` and the `questionIntelligence` ops probe.
-- [ ] Enqueue in `QuestionsService.publish()` and `promote()`.
-- [ ] Incremental T0 and T1 edges and `recomputeRepeats`.
-- [ ] `GET /questions/:id/relations` (`question:read`) and `PATCH /question-relations/:id/review` (`question:moderate`), both behind the flag.
-- [ ] Rejected edges kept as tombstones, and the cap of 10 a type.
+- [ ] The jobs collection with leases; the queue on `SchedulerRegistry` and the `questionIntelligence` ops probe.
+- [ ] Enqueue in `QuestionsService.publish()` and `promote()`, free work only.
+- [ ] `entities` (without `aliasOf`) and `entity_edges`, attached in the free index job; Tier A statistics only.
 - [ ] Env keys `QUESTION_INTELLIGENCE_QUEUE_ENABLED` and `_INTERVAL_MS`, commented out in `qbank-deploy/.env.example` and passed through in `compose.local.yml`, on the deploy branch (POC `2933498`).
-- [ ] `probe:question-intelligence` v1 (two tenants, review, flag-off 404s), and the `check-organization-isolation` walk.
+- [ ] `probe:question-intelligence` v1 (two tenants; the queue off leaves every route working).
 - [ ] Docs: `doc/02`, `03`, `09`, `11`, the API `CLAUDE.md` environment section, and the `qbank-deploy` README.
 
-**Exit:**
-- Publishing a question on the stack indexes it within a tick.
-- The probe passes.
-- Switching the queue off leaves every route working.
+**Exit:** publishing a question on the stack indexes its free work and entities within a tick; the entity counts match the POC's (4,166 options in two or more papers); the probe passes.
 
-## Phase 6: API, embeddings, vectors and verdicts
+## Phase 5: API, the pattern model and the backtest
 
-**POC reference:** `de208d5` (vector half), from these files: `question-embedding.service.ts`, `question-vector-index.service.ts`, `schemas/question-vector/`, `prompts/verdict-prompt.ts` and the `vectorEdges`, `runVerdictJob`, `markLaterAsked` and `refreshStandalone` parts of the service.
+**POC reference:** `bd26248`, from these files: `patterns/pattern-model.ts` and `src/scripts/qi-backtest-patterns.ts`.
 
-**Brief to give:**
-- The models and dims (R5).
-- Canonical option order before embedding.
-- The auto-accept rule (cosine at or above 0.80, the same answer, the same numbers).
-- The verdict band from 0.75.
-- `later_asked_in_paper`, `standalone` and `matchedPreviousYear`.
-- The priced backlog sample (about $0.45 for the seed) before the full embed (R9).
+**Brief to give:** the pure pattern model, one implementation for both the snapshots and the backtest; the nine signals and which reach a reader (the owner's pick: the core by recency, the newcomers already repeating, the frequent distractors never yet the answer); the backtest's units (`--unit`, `--track`, `--k`).
 
-- [ ] `question_vectors` (int8 `BinData`, with `model` and `dims` on every row), and the in-memory matrix with its idle eviction.
-- [ ] Embedding in batches of 96; verdicts at 20 a tick.
-- [ ] Tier scoping (QI2): no edge between two organizations.
-- [ ] The env keys `_EMBED_MODEL`, `_EMBED_DIMS` and `_VERDICT_MODEL`.
-- [ ] The probe gains `EXPECT_EMBEDDING=1`.
-- [ ] Docs, including the env keys documented in all six places.
-
-**Exit:**
-- On the owner's yes, the seed is embedded on the stack.
-- Near duplicates appear, and verdicts are written.
-- The RSS stays within the POC's figures.
-- The probe passes with `EXPECT_EMBEDDING=1`.
-
-## Phase 7: Admin, Related questions
-
-**POC reference:** `015f23e`, from these files: `RelatedQuestionsTab.jsx`, `useQuestionRelations.js` and `DetailTabs.jsx`.
-
-**Brief to give:**
-- Its decided home and the row design (type, partner, source, review state).
-- Where Confirm and Reject sit.
-- Opening the partner question.
-- The empty state when nothing is stored (rule QI10: no live search).
-
-- [ ] The relations view and the review mutation, with query key `["questions", "relations", id]`.
-- [ ] Opening the partner, for example through the `?question=` deep link.
-- [ ] Docs: `question-management.md` and the shared-atoms manifest.
-
-**Exit:** confirm, reject and undo work on the stack; a rejected edge disappears; the flag off hides it; the gates are clean.
-
-## Phase 8: API, the option-entity graph, the pattern model and the backtest
-
-**POC reference:** `bd26248`, from these files: `schemas/entity/`, `schemas/entity-edge/`, `question-entity.service.ts`, `patterns/pattern-model.ts` and `src/scripts/qi-backtest-patterns.ts`.
-
-**Brief to give:** the pure pattern model, which is one implementation for both the rebuild and the backtest; the nine signals; and moving `ENTITY_EDGE_TYPES` into `enums.ts` as an internal block.
-
-- [ ] `entities` (without `aliasOf`) and `entity_edges`.
-- [ ] Attaching entities in the index job; Tier A statistics only.
 - [ ] `pattern-model.ts`, pure.
-- [ ] `pnpm run qi:backtest`, with `--unit`, `--track` and `--k`.
+- [ ] `pnpm run qi:backtest`.
 - [ ] The backtest table cited in the API roadmap.
 
 **Exit:** `qi:backtest` over the seed reproduces the POC's table (recency edges out frequency; the newcomer and distractor lists sit five to ten times above their base rates).
 
-## Phase 9: API, snapshots, the forecast, overlays and the learner route
+## Phase 6: API, snapshots, the forecast and the overlays
 
-**POC reference:** `bd26248` and `d37e35b`, from these files: `pattern-snapshot.service.ts` (`maintain`, `rebuild`, `rebuildOverlay`, `read`, `readOverlay`, `learnerBody`) and the patterns DTOs.
+**POC reference:** `bd26248` and `d37e35b`, from these files: `pattern-snapshot.service.ts` (`maintain`, `rebuild`, `rebuildOverlay`, `read`, `readOverlay`) and the patterns DTOs. Not `learnerBody` or the public `GET /papers/patterns/:level` (R11).
 
 **Brief to give:**
 - The snapshot per level and track, rebuilt after a quiet tick at most every ten minutes.
 - `forecast` as the owner's pick.
 - An overlay is the caller's own organization's, taken from the token.
-- The public learner route: cached, with an ETag.
-- `learner` added to the flag's `apps`.
+- The memory budget: the POC's first rebuild peaked at 725 MB RSS.
 
 - [ ] `pattern_snapshots`, `maintain` in the queue, and entity statistics.
-- [ ] `GET /analytics/patterns`, `GET /analytics/patterns/overlay` (404 for the vendor) and the public `GET /papers/patterns/:level` in `src/papers/`.
+- [ ] `GET /analytics/patterns` and `GET /analytics/patterns/overlay` (404 for the vendor), both behind the flag.
 - [ ] The `patternSignal` enum on config.
-- [ ] Write the learner handoff note `qbank-learner/docs/todos/question-intelligence-patterns-handoff.md` again on the learner's branch (reverted in Phase 1; the POC version is `655579e`).
 - [ ] Docs, including the "before building a feature that reads patterns" checklist in `INTEGRATION.md`.
 
-**Exit:** 14 snapshots built on the stack; the overlay is built for a customer test organization; the learner route sends `Cache-Control` and an `ETag`; the probe covers the overlay's scoping.
+**Exit:** 14 snapshots built on the stack; the overlay is built for a customer test organization; RSS within the POC's figures; the probe covers the overlay's scoping.
 
-## Phase 10: Admin, Patterns and our bank against them
+## Phase 7: Admin, the Intelligence menu and Patterns
 
-**POC reference:** `35e6f11` and `8979ff4`, from these files: `components/patterns/*`, `usePatterns.js`, `lib/analyticsScope.js` and `lib/patternFormat.js`.
+**POC reference:** `35e6f11` and `8979ff4`, from these files: `components/patterns/*` (including `OverlayCards.jsx`), `usePatterns.js`, `lib/analyticsScope.js` and `lib/patternFormat.js`.
 
-**Brief to give:**
-- The redesign of the POC's stacked cards: what leads, how evidence is worded (papers and years, never a prediction), and the level and track scope control.
-- The **customer overlay's home**, decided in Phase 2, which fixes the unreachable POC cards.
+**Where (decided in Phase 2):**
+- **The Intelligence menu** (R14) is created here: a top-level item in Main beside Analytics, behind the flag and `analytics:view`.
+- **Intelligence › Patterns:** the vendor sees the forecast; a customer sees Patterns as the menu's only child, showing their own bank against the previous-year core.
 
-- [ ] The vendor's patterns surface: forecast lists, topics, asked together, later asked.
-- [ ] The customer's overlay surface at its own home.
-- [ ] The shared scope helpers.
-- [ ] Docs.
+**Brief to give:** the redesign of the POC's nine stacked cards: what leads, how the views are split (tabs or sections), how evidence is worded (papers and years, never a prediction), the level and track scope control, and the customer's view.
 
-**Exit:** a vendor and a customer staff member each see their surface on the stack; the flag off hides both; the gates are clean.
+- [ ] `FLAGS.QUESTION_INTELLIGENCE`, the mirrored enums and their labels, and drift manifest entries.
+- [ ] `API_PATHS` and the service functions.
+- [ ] The menu entry, its route group and its vendor and customer gates.
+- [ ] The vendor's views and the customer's view; the shared scope helpers.
+- [ ] Docs: a new `docs/features/intelligence.md`, `docs/arch/08-layout-navigation.md`, the shared-atoms manifest and `docs/arch/01-service-layer.md`.
 
-## Phase 11: API, concepts
+**Exit:** a vendor and a customer staff member each see their view on the stack; the flag off hides the menu; `lint`, `check:copy` and `check:drift` are clean.
+
+## Phase 8: API, runs (batch or queue, a model per stage) and the prompt registry
+
+**POC reference:** none for runs; the AI classifier on `master` is the model: `src/ai-tagging/ai-tagging.controller.ts` (`runs/preview`, `runs`, `runs/:runId`, `cancel`, `retry-failed`), `dto/ai-tagging-runs.dto.ts` (exactly one of `examIds`, `questionIds`, `questionFilter`), `model-presets.ts` and the OpenAI Batch client in `src/ai-tagging/openai/`.
+
+**Brief to give (R15, R19):**
+- **What a run is:** a person picks exam papers, chosen questions or a filter, and one or more stages; a preview counts the questions and prices the paid calls; the run is then worked, with progress, cancel and retry of what failed, and its cost recorded. Stages arrive with their phases: concepts (9), embed and match (17), explanations (19).
+- **Two modes:** **Batch**, through OpenAI's Batch API (about half the price, back within 24 hours, the classifier's batch client and job folder reused), and **Queue**, direct calls worked by the lease queue (minutes). The preview prices both.
+- **A model per stage,** chosen from presets in the shape of `model-presets.ts`, with a default for each stage.
+- **The prompt registry (R19):** each stage's prompt lives in code with a version; a route lists every stage's current prompt, and every item a run writes keeps its prompt version and the exact inputs sent, so "Prompt used" can be shown for it. Prompts are viewed, never edited, in the admin.
+- The permission: a new `intelligence` resource (for example `intelligence:read` and `intelligence:run`) or an existing one, and its role defaults.
+
+- [ ] The run collection and its routes: preview, create, list, read, cancel, retry failed.
+- [ ] The two modes and the model presets per stage.
+- [ ] The prompt registry route and the stored prompt inputs on each item.
+- [ ] The permission and its role defaults.
+- [ ] The probe gains a run.
+- [ ] Docs: `doc/02`, `03`, `04` if the permission defaults change, `09`, and `INTEGRATION.md`.
+
+**Exit:** on the stack, a run with a stand-in stage can be previewed, started in either mode, followed, cancelled and retried; nothing paid starts from a publish.
+
+## Phase 9: API, concepts as a run stage
 
 **POC reference:** `62b651e`, `e2f5313` and `b6f8fe9`, from these files: `question-concept.service.ts`, `schemas/concept/`, `prompts/concept-prompt.ts` (v2) and `src/scripts/qi-export-concepts.ts`.
 
 **Brief to give:**
-- Merging on the normalised English name only.
-- Rejected concepts kept as tombstones.
-- The bare-figure guard.
+- The concepts stage (replacing the POC's `POST /concepts/build`), in both modes, with its model preset and prompt `qi-concept-v2` in the registry.
+- Merging on the normalised English name only; rejected concepts kept as tombstones; the bare-figure guard.
 - Subtopic and concept forecasts in every snapshot.
 - The priced sample (100 calls, about $0.06) before the full run (about $2.2), each on the owner's yes.
 
 - [ ] `concepts` and `intelligence.conceptIds`.
-- [ ] `POST /concepts/build` (`question:generate`), `GET /concepts` and `PATCH /concepts/:id/review` (`question:moderate`), vendor only and behind the flag.
+- [ ] The concepts stage; `GET /concepts` and `PATCH /concepts/:id/review` (`question:moderate`), vendor only and behind the flag.
 - [ ] The `conceptKind` and `conceptReviewStatus` enums.
-- [ ] `qi:export-concepts`, and the backtest's `--unit=concept`.
-- [ ] The env key `_CONCEPT_MODEL`, commented out in `qbank-deploy/.env.example` on the deploy branch (POC `dfdb60a`).
+- [ ] `qi:export-concepts` and the backtest's `--unit=concept`.
+- [ ] The env key `_CONCEPT_MODEL` as the stage's default, commented out in `qbank-deploy/.env.example` on the deploy branch (POC `dfdb60a`).
 - [ ] Docs.
 
-**Exit:** the sample shows no number merges; the snapshots carry `conceptForecast`; the probe covers vendor-only.
+**Exit:** the sample shows no number merges and each concept shows its prompt used; the snapshots carry `conceptForecast`; the probe covers vendor-only.
 
-## Phase 12: Admin, the Concepts review queue
+## Phase 10: API, the results bundle (export and seed)
+
+**POC reference:** none; the seed files and their manifest are the model: `data/dumb/questions.bulk.v3.json`, `pscdatabuilder.classification-manifest.json`, `src/seeder/`, and `qbank-deploy/scripts/bootstrap.mjs`.
+
+**Brief to give (R16):**
+- The bundle's shape: one versioned file beside the question seed files in `data/`, committed, with a manifest (bundle version, `NORM_VERSION`, models, prompt versions, counts, exported at) and one section per kind of result.
+- What it holds: the concepts and their reviews now; the embeddings, verdicts and relation reviews (Phase 17) and the explanations (Phase 19) add their sections. What it leaves out: everything rebuilt from the questions.
+- Each row keyed by question id with its question's text hash: a row whose question changed is skipped and the question queued again.
+- Where the import runs: the seed step, so the server's bootstrap seeds it too; whether a model, dims or prompt change refuses a section or re-queues it.
+
+- [ ] `pnpm run qi:export` writing the bundle, and its import in the seed step.
+- [ ] `qbank-deploy/scripts/bootstrap.mjs` imports the bundle when present, on the deploy branch.
+- [ ] Docs: `doc/02`, `03`, the API `CLAUDE.md` commands, `scripts/README.md`, and the `qbank-deploy` README.
+
+**Exit:** on a fresh stack, seed plus the bundle restores the concepts and their reviews with no paid call.
+
+## Phase 11: Admin, Intelligence › Overview and Runs
+
+**POC reference:** none for runs; the AI classifier on `master` is the model: `src/pages/ai-classifier/` (`PrepareRunModal` with its papers step, `RunDetailDrawer`, `RunHistoryTableRow`, `ApproxCost`).
+
+**Where (decided in Phase 2):**
+- **Intelligence › Overview:** what is indexed, the last runs, the queue's health and the month's spend.
+- **Intelligence › Runs:** run history and Prepare run (scope, stages, Batch or Queue, model per stage, the cost preview), and each stage's current prompt.
+- **Run intelligence** as a row action on Exam Papers and in the question drawer, opening Prepare run with that paper or question chosen.
+
+**Brief to give:** how much of the classifier's prepare-run flow to reuse; how the mode and model choice and the cost preview read; where a stage's prompt is shown; who sees Overview and Runs.
+
+- [ ] The two pages, the prepare-run flow, the run detail and the prompt view.
+- [ ] The two row actions.
+- [ ] Docs: `docs/features/intelligence.md`, the exam-papers and question-management feature docs, `docs/arch/08-layout-navigation.md`.
+
+**Exit:** a concepts run started from Exam Papers on the stack shows its preview in both modes, its progress and cost; the gates are clean.
+
+## Phase 12: Admin, Intelligence › Concepts
 
 **POC reference:** `ccd874b`, `src/pages/concept-review/*`.
 
-**Brief to give:** its decided home; the merge card (the spellings, papers and as-answer counts); the Waiting, Confirmed and Rejected views; the build dialog as a paid action.
+**Where (decided in Phase 2):** Intelligence › Concepts, the review queue; a concepts run is started from Intelligence › Runs.
 
-- [ ] The page or panel, its route and navigation entry or tab, with the permission, the flag and vendor-only.
-- [ ] Docs: `docs/features/concept-review.md` and `docs/arch/08-layout-navigation.md`.
+**Brief to give:** the merge card (the spellings, papers and as-answer counts) and its "Prompt used" view; the Waiting, Confirmed and Rejected views.
 
-**Exit:** reviewing a merge on the stack changes the next snapshot; the gates are clean.
+- [ ] The page, its route and menu entry, with the permission, the flag and vendor-only.
+- [ ] Docs: `docs/features/intelligence.md` and `docs/arch/08-layout-navigation.md`.
 
-## Phase 13: API, generation as reviewed drafts
+**Exit:** reviewing a merge on the stack changes the next snapshot; "Prompt used" shows the version and inputs; the gates are clean.
 
-**POC reference:** `dec6c8a`, from these files: `question-generation.service.ts`, `prompts/generation-prompt.ts`, `explanation-provenance.schema.ts`, `generated.schema.ts` and `render-question.ts`.
-
-**Brief to give:**
-- QI8:
-  - A generated question is `bank: external`, `source.type: generated` and `draft`, and the schema refuses `pyq` on it.
-  - An `ai_draft` explanation is hidden from learners.
-- `question:generate` in the `admin` defaults only, and the System organization required.
-- The caps.
-
-- [ ] Explanations, variants and distractors as queue jobs.
-- [ ] The four routes.
-- [ ] `sourceType` gains `generated`.
-- [ ] The `explanationProvenanceStatus` and `generationKind` enums.
-- [ ] The permission.
-- [ ] The `qi:check-generated-guard` script.
-- [ ] The env keys `_EXPLAIN_MODEL` and `_GENERATE_MODEL`, commented out in `qbank-deploy/.env.example` on the deploy branch (POC `5091831`).
-- [ ] Docs, including `doc/04` if the permission defaults change.
-
-**Exit:** on the owner's yes, a small priced run of explanations and one variant; a learner's render document leaves out the unreviewed explanation; the guard script passes.
-
-## Phase 14: Admin, the Explanations queue and the Generate actions
-
-**POC reference:** `572a275`, from these files: `src/pages/explanation-review/*` and `GenerateActions.jsx`.
-
-**Brief to give:** the queue's decided home and card (question, explanation, provenance); where Generate variants and New distractors sit; and how a staff member finds the drafts they produced.
-
-- [ ] The queue, the request dialog and the generate actions, each with its permission, the flag and vendor-only.
-- [ ] Docs: `explanation-review.md` and `question-management.md`.
-
-**Exit:** accepting an explanation shows it to a learner; a generated draft appears in the bank as a draft; the gates are clean.
-
-## Phase 15: API, the knowledge map and the node route
+## Phase 13: API, the knowledge map and the node route
 
 **POC reference:** `a1d0252`, `7e8a321` and `b6f8fe9` (skip `33e362b`), from these files: `patterns/graph-layout.ts`, `knowledge-node.service.ts`, `schemas/graph-snapshot/`, `dto/knowledge.dto.ts` and `KNOWLEDGE_NODE_THROTTLE`.
 
@@ -400,26 +377,27 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 
 **Exit:** after concepts, the map on the stack rebuilds with about 2,100 concept nodes and no number hub; the same input gives the same positions twice.
 
-## Phase 16: Admin, Knowledge graph page I (the page, the window and the Map)
+## Phase 14: Admin, Knowledge graph I (the page, the window and the Map)
 
 **POC reference:**
 - Commits: `65fe491`, `ea2dd5a`, `fbd9d5c`.
 - Folders: `src/pages/knowledge-graph/{components/graph-window, map, helpers/mapRenderer.js, mapTheme.js, hooks}`.
 - Roadmap: the POC's `docs/roadmaps/knowledge-graph-workspace.md` (W1 to W9).
 
+**Where (decided in Phase 2):** Intelligence › Knowledge graph, filling the content area as in the POC.
+
 **Brief to give:**
-- The page's home.
 - The graph window (scope, view switch, about, search inside it).
 - The overlay card and full screen.
 - Sigma kept lazy and page-local (`check:bundle`).
 - Tokens read through `getComputedStyle` (§6.11 rule 7).
-- The one animated view (§6.13).
+- The one animated view, and the showpiece exception carried into `DESIGN.md` §6.13.
 
-- [ ] The route and navigation entry.
+- [ ] The route and menu entry.
 - [ ] `sigma`, `graphology` and `graphology-types` pinned.
 - [ ] The window shell, the Map, the node card, search and the Table view.
 - [ ] The never-eager patterns in `check:bundle`.
-- [ ] Docs: `docs/features/knowledge-graph.md`, `DESIGN.md` §6.13, and the performance doc.
+- [ ] Docs: `docs/features/intelligence.md` (or its own knowledge graph doc), `DESIGN.md` §6.13, and the performance doc.
 
 **Exit:**
 - The Map draws on the stack in light, dark and Black.
@@ -427,7 +405,7 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 - The eager bundle is unchanged.
 - The gates are clean.
 
-## Phase 17: Admin, Knowledge graph page II (the concept explorer)
+## Phase 15: Admin, Knowledge graph II (the concept explorer)
 
 **POC reference:** `50ac29a` and `2c3a447`, `src/pages/knowledge-graph/explorer/*`.
 
@@ -438,42 +416,112 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 
 **Exit:** expanding nodes on the stack reads the node route only; there is no layout request to the API; the gates are clean.
 
-## Phase 18: Admin, Knowledge graph page III (presenting, focus, what stands out, stops)
+## Phase 16: Admin, Knowledge graph III (present, focus, what stands out, stops)
 
 **POC reference:** `c683e0f`, `57a3bfd`, `8ee7a0c` and `a5f83af`.
 
-**Brief to give:** only the extras kept in Phase 2. If all four stay and the session runs long, split the phase in two at the brief.
+**Where (decided in Phase 2):** all four kept, inside the Knowledge graph page.
+
+**Brief to give:** each extra as built in the POC; whether What stands out repeats Patterns now that Patterns has its own page; whether Stops stays if Present does. If all four stay and the session runs long, split the phase in two at the brief.
 
 - [ ] Each kept extra, with its URL state (`?focus=`, `?stops=`) and keys.
 - [ ] Docs.
 
 **Exit:** each kept extra works on a 1080p screen and a 1280×720 one; presenting darkens the window only and never touches the stored theme.
 
-## Phase 19: Writer, the Asked before and Previous years lines
+## Phase 17: API, same-fact repeats (embeddings and verdicts as a run stage)
 
-**POC reference:** the five reverted writer commits (R10).
+**POC reference:** `de208d5` (vector half), from these files: `question-embedding.service.ts`, `question-vector-index.service.ts`, `schemas/question-vector/`, `prompts/verdict-prompt.ts`, the `vectorEdges`, `runVerdictJob`, `markLaterAsked`, `refreshStandalone`, `listRelations` and `review` parts of the service, and `question-intelligence.controller.ts`.
 
 **Brief to give:**
-- Both lines, gated by the flag, with `writer` added to the flag's `apps`.
-- Whether a writer gets a relations panel. 0079 says a writer must never see another writer's question.
-- Mirroring `SOURCE_TYPE.GENERATED`, and the not-mirrored list.
+- The embed-and-match stage, in both modes, with its models (R5) and the verdict prompt in the registry; canonical option order before embedding.
+- The auto-accept rule (cosine at or above 0.80, the same answer, the same numbers) and the verdict band from 0.75.
+- `later_asked_in_paper`, `standalone` and `matchedPreviousYear`.
+- **Asked before by fact:** `intelligence.repeatCount` counts same-fact matches in other papers (near duplicates and variants, plus the hash matches), not wording only.
+- The bundle's embeddings, verdicts and relation-review sections (R16).
+- The priced sample (about $0.45 to embed the seed) before the first full run (R9).
 
-- [ ] Both lines and the flag key.
-- [ ] Mirror `SOURCE_TYPE.GENERATED` and update the drift manifest.
+- [ ] `question_vectors` (int8 `BinData`, with `model` and `dims` on every row), and the in-memory matrix with its idle eviction.
+- [ ] The embed-and-match stage; tier scoping (QI2): no edge between two organizations.
+- [ ] `GET /questions/:id/relations` (`question:read`) and `PATCH /question-relations/:id/review` (`question:moderate`), both behind the flag; rejected edges kept as tombstones; the cap of 10 a type.
+- [ ] The env keys `_EMBED_MODEL`, `_EMBED_DIMS` and `_VERDICT_MODEL` as the stage's defaults, commented out on the deploy branch.
+- [ ] The probe gains `EXPECT_EMBEDDING=1`, the review and the flag-off 404s.
+- [ ] Docs, including the env keys documented in all six places.
+
+**Exit:** on the owner's yes, a run embeds the seed on the stack and reproduces the POC's order of magnitude (about 1,000 questions with a same-fact match); verdicts show their prompt used; the bundle round-trips the vectors and reviews; RSS within the POC's figures.
+
+## Phase 18: Admin, Related questions and Asked before
+
+**POC reference:** `015f23e` and `ad8bcc8`, from these files: `RelatedQuestionsTab.jsx`, `useQuestionRelations.js`, `DetailTabs.jsx`, `AskedBeforeBadge.jsx` and `lib/questionIntelligence.js`.
+
+**Where (decided in Phase 2):**
+- **Related questions:** the question drawer's third tab. Confirm and Reject inline on each row, `question:moderate`; no separate review queue.
+- **Asked before (N),** counting same-fact matches: on question rows and cards, on the paper editor's bank card (on tokens, not `bg-emerald-*`), and in the drawer header beside Published and Verified.
+
+**Brief to give:** the row design (type, partner, source, review state); whether hash matches show Confirm and Reject at all; opening the partner question; the empty state when nothing is stored (QI10: no live search); the chip's tooltip wording.
+
+- [ ] The relations tab and the review mutation, with query key `["questions", "relations", id]`; opening the partner through the `?question=` deep link.
+- [ ] The Asked before chip in all four places, and `toEditorQuestion` passing `intelligence` through.
+- [ ] Docs: `question-management.md`, `question-paper-editor.md` and the shared-atoms manifest.
+
+**Exit:** confirm, reject and undo work on the stack; a rejected edge disappears; the chip counts same-fact matches; the flag off hides both; the gates are clean.
+
+## Phase 19: API, explanations as reviewed drafts
+
+**POC reference:** `dec6c8a`, the explanation half only: `question-generation.service.ts` (`listExplanationReviews`, `reviewExplanation`, `runExplainJob`), `explanation-provenance.schema.ts` and `render-question.ts`. **Not** `prompts/generation-prompt.ts` `qi-explain-v1` as it stands (R19), and not variants or distractors (R13).
+
+**Brief to give:**
+- **A rewritten prompt (R19):** the POC's explanations restated the question with its answer. The new prompt asks why the answer is right, why each other option is wrong, and one fact worth remembering, and forbids restating the question. A 20-question sample is shown to the owner, with each item's prompt used, before any full run.
+- The explanations stage, in both modes, with its model preset.
+- QI8 for explanations: an `ai_draft` explanation is hidden from every reader outside the review queue until accepted (the API's render path; no learner change).
+- The permission for queuing and for reviewing (`question:publish` reviews in the POC); the System organization required; the caps.
+- The bundle's explanations section (R16).
+
+- [ ] The new prompt in the registry, and the owner's sample.
+- [ ] The explanations stage and the review routes.
+- [ ] `explanationProvenance` on `Question`, and the render path dropping an `ai_draft` explanation.
+- [ ] The `explanationProvenanceStatus` enum.
+- [ ] The env key `_EXPLAIN_MODEL` as the stage's default, commented out in `qbank-deploy/.env.example` on the deploy branch (POC `5091831`).
+- [ ] Docs.
+
+**Exit:** the owner accepts the sample's quality; an unreviewed explanation reaches no reader outside the queue; the bundle round-trips explanations and their provenance.
+
+## Phase 20: Admin, Intelligence › Explanations
+
+**POC reference:** `572a275`, `src/pages/explanation-review/*` (not `GenerateActions.jsx`, R13).
+
+**Where (decided in Phase 2):** Intelligence › Explanations, the review queue; an explanations run is started from Intelligence › Runs.
+
+**Brief to give:** the queue's card (question, explanation, provenance) with its "Prompt used" view; the Waiting and Accepted views.
+
+- [ ] The page, its route and menu entry, with the permission, the flag and vendor-only.
+- [ ] Docs: `docs/features/intelligence.md`.
+
+**Exit:** accepting an explanation makes it part of the question; "Prompt used" shows the version and inputs; the gates are clean.
+
+## Phase 21: Writer, the Asked before and Previous years lines
+
+**POC reference:** the writer commits reverted in Phase 1 (R10), `b9b3368` and `cf22ed9` for the lines; not `4008954` (`SOURCE_TYPE.GENERATED`, deferred with R13).
+
+**Where (decided in Phase 2):** two lines under the writer's question, behind the flag, with `writer` added to its `apps`. No relations panel for writers: a writer never sees another writer's question.
+
+- [ ] Both lines (Asked before counting same-fact matches) and the flag key.
+- [ ] The drift manifest's not-mirrored list for the new enums.
 - [ ] Docs: `docs/features/my-questions.md`.
 
 **Exit:** `check:drift` passes against the rebuild API; both lines show with the flag on.
 
-## Phase 20: End to end, the data run and the merge
+## Phase 22: End to end, the data run and the merge
 
 **Brief to give:** the run order on a fresh stack, the spend so far, the deploy order (API, then admin, then writer), and the merge.
 
-- [ ] On a fresh stack, run in order: seed, `qi:relations --apply`, the queue backlog, concepts, explanations (each paid step on the owner's yes).
+- [ ] On a fresh stack, in order: seed (with the bundle), the free queue, then runs for concepts, embeddings and explanations where the bundle has none (each paid run on the owner's yes).
+- [ ] `qi:export` once more and the bundle committed to `data/`.
 - [ ] The probe, the isolation walk and `qi:backtest` all pass.
 - [ ] Every surface in the map is checked at its decided home, flag on and off.
-- [ ] Runbook in `qbank-deploy`: the env keys and the first-run order.
+- [ ] Runbook in `qbank-deploy`: the env keys, the bundle and the first-run order.
 - [ ] Check the homepage `/engine` and its foundry stage map against what is now built (claims only what is in production). The fix goes in the homepage's own roadmap. Also hand over the stale note found in Phase 1: the homepage-polish roadmap's status, its README index and the root `CLAUDE.md` still call its Phase 6 uncommitted, but it is on homepage `main` (`fc28eaa`).
-- [ ] On the owner's yes, merge `question-intelligence-rebuild` into its trunk in every repo that has it, together (`master` for api and admin, `main` for the rest). Delete the POC branches only on the owner's yes; the tag stays.
+- [ ] On the owner's yes, merge `question-intelligence-rebuild` into its trunk in every repo that has it, together (`master` for api and admin, `main` for the rest). The learner's branch, which never received a change (R11), is deleted instead. Delete the POC branches only on the owner's yes; the tag stays.
 - [ ] Root `CLAUDE.md` and `INTEGRATION.md` set to built; this roadmap marked complete.
 
 **Exit:** every trunk holds the feature. Every rebuild branch is merged and nothing is pushed. The owner has the deploy order.
@@ -484,15 +532,17 @@ Filled in Phase 2. Each UI phase re-confirms its row at the brief.
 
 **Risks:**
 - **A port carries POC shortcuts.** The review pass in each API brief names what changes; anything left as it was is recorded as such.
-- **Placement churn.** Phase 2 settles the map. A later brief may amend one row only, and records it.
-- **Paid runs** (R9). Every run is priced first and capped.
-- **Memory on the 2 GB box.** Snapshot rebuilds peaked at 725 MB RSS in the POC. Phase 9 re-measures, and a regression stops the phase.
-- **Writer `main` diverges from the POC.** Phase 1 handles it with reverts.
+- **Placement churn.** Phase 2 settled the map. A later brief may amend one row only, and records it.
+- **Paid runs** (R9, R15). Every run is priced first and capped, and nothing paid starts on its own.
+- **Explanations stay weak** (R19). The rewritten prompt is judged on a sample before any full run; if the sample fails, the phase stops rather than ships.
+- **A stale bundle** (R16). A bundle exported before a normaliser, model or prompt change can restore results the new code would not produce; its manifest names the versions, and the import refuses or re-queues what does not match.
+- **Memory on the 2 GB box.** Snapshot rebuilds peaked at 725 MB RSS in the POC. Phase 6 re-measures, and a regression stops the phase.
 
 **Non-goals:**
-- The learner's pattern screens (R11).
-- Cross-language matching (R5).
-- Atlas Vector Search (QI1, an upgrade trigger only).
+- Anything shipped to the learner app, including the public learner patterns route (R11).
+- Creating new questions from an existing one: variants and new distractors (R13; `qbank-api/doc/to-dos/question-intelligence-opportunities.md`).
+- Cross-language matching and Atlas Vector Search (R20; the same to-do).
+- Editing prompts in the admin (R19).
 - Any "find similar" search (QI10).
 - Porting the PC experiment scripts.
 - Migrations, since the database is rebuilt.
