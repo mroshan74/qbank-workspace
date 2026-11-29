@@ -1,6 +1,6 @@
 # Question intelligence, rebuilt
 
-**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Next: Phase 5, the pattern model and the backtest.
+**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Phase 5 (2026-11-29): the pure pattern model with six signals, the one corpus query, and `qi:backtest` over the database, which gives the POC's verdicts on the v3 bank. Next: Phase 6, the snapshots, the forecast and the overlays.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
@@ -265,11 +265,23 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 
 **Brief to give:** the pure pattern model, one implementation for both the snapshots and the backtest; the nine signals and which reach a reader (the owner's pick: the core by recency, the newcomers already repeating, the frequent distractors never yet the answer); the backtest's units (`--unit`, `--track`, `--k`).
 
-- [ ] `pattern-model.ts`, pure.
-- [ ] `pnpm run qi:backtest`.
-- [ ] The backtest table cited in the API roadmap.
+**Decisions at the brief (2026-11-29):**
+- **Six signals, not nine:** `frequency` (the baseline), `always_asked`, `answer_frequency`, `recency`, `new_and_spreading` and `distractor_to_answer`. The POC's `option_family`, `cross_level` and `due` never beat the baseline, were shown to nobody and cost time in every snapshot rebuild; they wait in the opportunities to-do.
+- **The backtest reads the database**, through one corpus query (`loadPatternCorpus`) that the Phase 6 snapshots also use, so papers added through the admin are measured too. The POC read the old v2 seed files.
+- **The model is ported in two halves:** the rankings and the backtest now; the snapshot and forecast builders in Phase 6 with the code that uses them. `patternSignal` stays internal until Phase 6.
+
+- [x] `pattern-model.ts`, pure: the entity index, the six signals, `runFold`, the subtopic unit (the concept unit joins in Phase 9).
+- [x] `patterns/pattern-corpus.ts`: the one corpus query (Tier A only).
+- [x] `pnpm run qi:backtest`, over the database.
+- [x] The backtest table cited in the API roadmap (its Phase 4), and the three dropped signals in the opportunities to-do.
 
 **Exit:** `qi:backtest` over the seed reproduces the POC's table (recency edges out frequency; the newcomer and distractor lists sit five to ten times above their base rates).
+
+**Verified (2026-11-29):**
+- `qi:backtest` over the stack's v3 bank (14,858 previous-year questions, 2021 to 2025, 56 folds in 4.8 s, peak RSS 479 MB) gives the POC's verdicts: `recency` beats `frequency` at 10th, 12th and degree level and overall (any role: 92 against 91, 49 against 48, 39 against 32, 100 against 99); the newcomers it picks come back at 43% against 6% for all newcomers (POC: 44% against 6%); the distractors it picks become the answer at 32% against 10% (POC: the same).
+- One finding the POC's digits hid: **at degree level the distractor list does no better than its cohort** (4% against 4%), so Phase 7 should say less there.
+- The same code over the POC's own database (restored from the dump into a scratch database, since dropped) gives identical figures: that database already held the v3 bank. The POC's published table came from the older v2 seed files, which is why its digits differ by a few points.
+- `pnpm run build` and lint on every changed file are clean.
 
 ## Phase 6: API, snapshots, the forecast and the overlays
 
