@@ -1,6 +1,6 @@
 # Question intelligence, rebuilt
 
-**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Next: Phase 4, the lease queue, the free work and the option entities.
+**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Next: Phase 5, the pattern model and the backtest.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
@@ -68,6 +68,8 @@ Owner, 2026-11-26. Do not reopen these without the owner.
 | R18 | **Ordered by measured value** (owner, 2026-11-27). On the seed the POC's word-for-word repeats touched 104 questions, while same-fact matching touched 1,067, and the patterns and concepts carried the backtested signal. So: patterns first, then runs and concepts, then the knowledge graph, then same-fact repeats and Related questions, explanations last. The word-for-word Repeats view ("Questions that come back") is dropped; `same_answer_same_subtopic` and `same_option_set` are no longer relation types; Asked before counts same-fact matches, not wording only. Phase 2's table holds the figures. |
 | R19 | **Prompts are viewable, versioned in code** (owner, 2026-11-27). Each stage's prompt lives in code with a version; the admin shows each stage's current prompt and, on every concept, verdict and explanation, the prompt used (version and the exact inputs sent). Prompts are not edited in the admin: a change is a code change with a new version and a priced sample. The explanation prompt is rewritten before any run, because the POC's explanations restated the question with its answer. |
 | R20 | **Cross-language matching and Atlas Vector Search wait** (owner, 2026-11-27) in the opportunities to-do, with the translate-first plan for Malayalam and English twins. Concepts already join the two languages at the option level for the patterns. |
+| R21 | **A word with two meanings is split at the concepts stage, not in the entities** (owner, 2026-11-29). In Malayalam a weekday and a planet share a word (ശനി Saturday and Saturn, ബുധൻ Wednesday and Mercury, വ്യാഴം, ചൊവ്വ), and വെള്ളി is Friday, Venus and silver; as one option entity they would link planets with calendar puzzles. Keying entities by subject was measured and turned down: 738 of the 2,337 entities seen twice or more span two or more subjects, almost all the same fact (Nehru in History and Polity), so it would split the patterns. Instead, an entity seen in two or more subjects goes to the concept model with a sample question per subject; the model may return one concept per meaning, and each question's option attaches to the meaning of its subject. Same-meaning spellings still merge, across Malayalam and English. The knowledge map is drawn on concepts, so meanings never link. Entities stay literal option counts. Phase 9. |
+| R22 | **Explanations are structured, and their facts attach to concepts** (owner, 2026-11-29). The rewritten prompt (R19) returns why the answer is right, **a note for each option** ("Venus is the hottest planet, not the smallest") and one fact to remember. Each option's note attaches to that option's concept, so a concept's card (knowledge graph, Concepts queue) can show a **Facts** section gathered from every question that offered it, as answer or distractor. An explanation that names a concept outside its options is linked to it too, by the concept's names and spellings in both languages ("mentions"). No embedding of explanations: that fuzzy link stays in the opportunities to-do. Phases 19 and 20. |
 
 ## Session protocol (every phase)
 
@@ -234,14 +236,28 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 - Splitting the POC's 1,108-line service into index, relations and entity services, ready for the run stages of Phase 8.
 - Moving `ENTITY_EDGE_TYPES` into `enums.ts` as an internal block.
 
-- [ ] The jobs collection with leases; the queue on `SchedulerRegistry` and the `questionIntelligence` ops probe.
-- [ ] Enqueue in `QuestionsService.publish()` and `promote()`, free work only.
-- [ ] `entities` (without `aliasOf`) and `entity_edges`, attached in the free index job; Tier A statistics only.
-- [ ] Env keys `QUESTION_INTELLIGENCE_QUEUE_ENABLED` and `_INTERVAL_MS`, commented out in `qbank-deploy/.env.example` and passed through in `compose.local.yml`, on the deploy branch (POC `2933498`).
-- [ ] `probe:question-intelligence` v1 (two tenants; the queue off leaves every route working).
-- [ ] Docs: `doc/02`, `03`, `09`, `11`, the API `CLAUDE.md` environment section, and the `qbank-deploy` README.
+**Decisions at the brief (2026-11-29):**
+- **Bare numbers and years are not entities** (measured: 138 years in two or more papers, but one year answers unrelated facts: "2005" the RTI Act and NREGA alike). **Nor are statement markers or "all / none of these", in either language** (the owner's rule): an audit of the v3 seed found Malayalam phrasings the word list missed (ഇവരാരുമല്ല, 17 papers; എല്ലാ പ്രസ്താവനകളും ശരിയാണ്, 13; ഒന്നും ശരിയല്ല, 5; രണ്ട് പ്രസ്താവനകളും ശരി / തെറ്റ്; ഒന്ന് / മൂന്ന് / നാല് മാത്രം), now generic, so **`NORM_VERSION` is 2**. Options naming a thing with a number or a letter stay facts ("Vitamin C", "Part III", "National Waterway 3", "Article 21A", "5 years").
+- **Gentler on the database** than the POC: jobs claimed and finished in batches (one `updateMany` with a lease token, one `bulkWrite`), the index work paced at 30 writes a second (`WritePacer`, half the attempts budget), and the backlog looked for only when the queue is idle (again next tick while it finds work, otherwise after ten minutes).
+- **The probe works at the database** (no route exists yet): two organizations, three questions, the scopes and the previous-year figures checked, everything it made removed.
+- In passing: `Intelligence.computedAt` became optional (a question indexed without repeat figures must still save), `qi:relations` writes `intelligence` field by field (it overwrote the whole block), and the queue's figures were added to `GET /api/health/load` (`ops.questionIntelligence`), which shows only probes it names.
+
+- [x] The jobs collection with leases (batched claims); the queue on `SchedulerRegistry` and the `questionIntelligence` ops probe, shown on `GET /api/health/load`.
+- [x] Enqueue in `QuestionsService.publish()` and `promote()`, free work only.
+- [x] `entities` (without `aliasOf` and `kind`) and `entity_edges`, attached in the free index job; Tier A statistics only. The POC's service split into `QuestionIndexService`, `QuestionHashRelationsService` and `QuestionEntityService`, with `helpers/question-tier.ts`, `helpers/option-entities.ts` and `helpers/write-pacer.ts`.
+- [x] Env keys `QUESTION_INTELLIGENCE_QUEUE_ENABLED` and `_INTERVAL_MS`, commented out in `qbank-deploy/.env.example` and passed through in `compose.local.yml`, on the deploy branch (POC `2933498`, without its paid-stage keys).
+- [x] `probe:question-intelligence` v1 (two tenants, at the database); the queue off checked by hand (below).
+- [x] Docs: `doc/02`, `03` (Entity, EntityEdge, QuestionIntelligenceJob, the new `intelligence` fields), `09`, `11`, `ARCHITECTURE.md`, the API `CLAUDE.md` (environment, commands, rules), and the `qbank-deploy` README.
 
 **Exit:** publishing a question on the stack indexes its free work and entities within a tick; the entity counts match the POC's (4,166 options in two or more papers); the probe passes.
+
+**Verified (2026-11-29):**
+- `qi:relations --apply` brought the bank to `NORM_VERSION` 2 (14,858 fingerprints; generic option sets 3,892 to 3,946); edges and repeat figures unchanged (13 and 42; 104).
+- With a 10-second interval the queue indexed the whole v3 bank, 14,858 questions, in 64 minutes at the paced 30 writes a second, with no failed job; a new publish is indexed within a tick (3 s in the probe).
+- **Entities agree with an independent count** from the bank with the same helper: 29,409 entities, **4,146 options in two or more papers** and 1,063 answers in two or more papers (the POC: 4,166 and 1,088 on its older seed with the older word list); 54,023 `co_option` and 28,743 `answer_distractor` links; no dangling entity id.
+- `probe:question-intelligence`: **9 of 9**. Each organization's copy links to the previous-year question and A's twin under its own scope, the two organizations are never linked, the previous-year repeat count, the 29,409 entities and the 93,604 counted links do not move, and A's copy is attached to the seed's 4 entities. It purged its questions, edges and jobs and removed its two organizations.
+- **Queue off** (`QUESTION_INTELLIGENCE_QUEUE_ENABLED=false`): `GET /questions` answers 200, a question is created and published, and stays unindexed; its job waits (`pending`). Back on, the job is finished as skipped (its question had been purged), the idle backlog look queues nothing, and a quiet tick takes 27 ms. `ops.questionIntelligence` reads `enabled: 0` off and `1` on.
+- `pnpm run build` and lint on every changed file are clean. The stack runs the rebuild branch's api with the queue on at its default 60 s.
 
 ## Phase 5: API, the pattern model and the backtest
 
@@ -317,6 +333,7 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 **Brief to give:**
 - The concepts stage (replacing the POC's `POST /concepts/build`), in both modes, with its model preset and prompt `qi-concept-v2` in the registry.
 - Merging on the normalised English name only; rejected concepts kept as tombstones; the bare-figure guard.
+- **Words with two meanings (R21):** an entity seen in two or more subjects is sent with a sample question per subject and may come back as several concepts, one per meaning; each question's option attaches by its subject. How a reviewer sees a split on the Concepts queue.
 - Subtopic and concept forecasts in every snapshot.
 - The priced sample (100 calls, about $0.06) before the full run (about $2.2), each on the owner's yes.
 
@@ -489,12 +506,14 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 
 **Brief to give:**
 - **A rewritten prompt (R19):** the POC's explanations restated the question with its answer. The new prompt asks why the answer is right, why each other option is wrong, and one fact worth remembering, and forbids restating the question. A 20-question sample is shown to the owner, with each item's prompt used, before any full run.
+- **Structured, with facts for concepts (R22):** the answer comes back as parts (why the answer is right, a note per option, one fact), each option's note attached to that option's concept, and concepts named in the text linked as mentions by their names and spellings. Where the Facts section shows (the concept card on the knowledge graph and the Concepts queue) is settled at Phase 20's brief.
 - The explanations stage, in both modes, with its model preset.
 - QI8 for explanations: an `ai_draft` explanation is hidden from every reader outside the review queue until accepted (the API's render path; no learner change).
 - The permission for queuing and for reviewing (`question:publish` reviews in the POC); the System organization required; the caps.
 - The bundle's explanations section (R16).
 
-- [ ] The new prompt in the registry, and the owner's sample.
+- [ ] The new prompt in the registry, returning the structured parts (R22), and the owner's sample.
+- [ ] Each option's note stored against its concept, and the mention links.
 - [ ] The explanations stage and the review routes.
 - [ ] `explanationProvenance` on `Question`, and the render path dropping an `ai_draft` explanation.
 - [ ] The `explanationProvenanceStatus` enum.
@@ -509,12 +528,13 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 
 **Where (decided in Phase 2):** Intelligence › Explanations, the review queue; an explanations run is started from Intelligence › Runs.
 
-**Brief to give:** the queue's card (question, explanation, provenance) with its "Prompt used" view; the Waiting and Accepted views.
+**Brief to give:** the queue's card (question, explanation in its parts, provenance) with its "Prompt used" view; the Waiting and Accepted views; and the **Facts** section on a concept's card (R22), on the knowledge graph and the Concepts queue.
 
 - [ ] The page, its route and menu entry, with the permission, the flag and vendor-only.
+- [ ] The Facts section on a concept's card (R22).
 - [ ] Docs: `docs/features/intelligence.md`.
 
-**Exit:** accepting an explanation makes it part of the question; "Prompt used" shows the version and inputs; the gates are clean.
+**Exit:** accepting an explanation makes it part of the question; a concept's card shows the facts gathered from its questions' explanations; "Prompt used" shows the version and inputs; the gates are clean.
 
 ## Phase 21: Writer, the Asked before and Previous years lines
 
