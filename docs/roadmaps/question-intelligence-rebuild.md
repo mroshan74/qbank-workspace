@@ -1,6 +1,6 @@
 # Question intelligence, rebuilt
 
-**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Phase 5 (2026-11-29): the pure pattern model with six signals, the one corpus query, and `qi:backtest` over the database, which gives the POC's verdicts on the v3 bank. Phase 6 (2026-11-29): the pattern snapshots with the forecast and each list's track record, each customer organization's overlay, and the first two routes (customers read the forecast too); a full rebuild peaks at 351 MiB under a 400 MB heap cap; the probe 16 of 16. Next: Phase 7, the Intelligence menu and Patterns in the admin.
+**Status:** Phases 0 to 7 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Phase 5 (2026-11-29): the pure pattern model with six signals, the one corpus query, and `qi:backtest` over the database, which gives the POC's verdicts on the v3 bank. Phase 6 (2026-11-29): the pattern snapshots with the forecast and each list's track record, each customer organization's overlay, and the first two routes (customers read the forecast too); a full rebuild peaks at 351 MiB under a 400 MB heap cap; the probe 16 of 16. Phase 7 (2026-11-30): the admin's Intelligence menu in Main and its first page, Patterns, the forecast for the vendor and customers alike with each list's track record beside it and a list with no lift folded; a customer's comparison against its own bank deferred (the owner); walked on the stack, 24 of 24. Next: Phase 8, runs and the prompt registry in the API.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
@@ -97,7 +97,7 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 |---|---|---|---|---|
 | The Intelligence menu | vendor staff; customers see Patterns only | none: surfaces spread over Analytics, Manage › AI and Main | **A top-level item in Main, beside Analytics** (R14) | 7 |
 | Patterns (vendor) | vendor, `analytics:view` | Analytics › Question bank › Patterns tab (stacked cards) | **Intelligence › Patterns**, redesigned so the forecast leads | 7 |
-| Our bank against the patterns (customer overlay) | customer staff | unreachable (vendor-only route) | **Intelligence › Patterns, the customer's view** | 7 |
+| Our bank against the patterns (customer overlay) | customer staff | unreachable (vendor-only route) | **Deferred** (the owner, 2026-11-30): placed at the Phase 7 brief as an Our bank tab of Intelligence › Patterns; the API's overlay is built and unread; see `qbank-api/doc/to-dos/question-intelligence-opportunities.md` | none |
 | Intelligence overview (queue health and spend) | vendor staff | none (ops probe only) | **Intelligence › Overview** | 11 |
 | Runs (prepare, Batch or Queue, model per stage, history, cost) and each stage's prompt | vendor staff | none: the queue ran by itself | **Intelligence › Runs**, plus Run intelligence on Exam Papers and in the drawer (R15, R19) | 11 |
 | Concepts queue, with prompt used | vendor, `question:moderate` | Manage › AI › Concepts | **Intelligence › Concepts** | 12 |
@@ -326,13 +326,33 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 
 **Brief to give:** the redesign of the POC's nine stacked cards: what leads, how the views are split (tabs or sections), how evidence is worded (papers and years, never a prediction), the level and track scope control, and the customer's view. Customers read the full forecast too (Phase 6). Each list's **track record** sits beside it, and a list with no lift (degree-level distractors) is qualified or hidden. Mirror `patternSignal`, which the admin's drift check will list until then.
 
-- [ ] `FLAGS.QUESTION_INTELLIGENCE`, the mirrored enums and their labels, and drift manifest entries.
-- [ ] `API_PATHS` and the service functions.
-- [ ] The menu entry, its route group and its vendor and customer gates.
-- [ ] The vendor's views and the customer's view; the shared scope helpers.
-- [ ] Docs: a new `docs/features/intelligence.md`, `docs/arch/08-layout-navigation.md`, the shared-atoms manifest and `docs/arch/01-service-layer.md`.
+**Decisions at the brief (2026-11-30):**
+- **One page, `/intelligence/patterns`, at Main › Intelligence › Patterns**, gated on `analytics:view` and the flag (the menu and the route alike, the superadmin included). Icons: `Radar` for the menu (`BrainCircuit` is Manage › AI), `Waypoints` for Patterns; the page chip takes the Analytics colour.
+- **Tabs, held in the address with the level and track** (`?tab=&level=&track=`): **Forecast** (first) and **Topics**, the same for the vendor and a customer. **No Signals tab**: the six raw lists stay in the API; the forecast is what the backtest found worth showing.
+- **The customer's comparison against their own bank is deferred** (the owner, 2026-11-30, during the build): no Our bank tab and no "In our bank" mark in this phase. The overlay route from Phase 6 stays as built, unread by any screen. Written up in `qbank-api/doc/to-dos/question-intelligence-opportunities.md` ("A customer's own bank against the patterns") with the placement agreed at the brief (an Our bank tab after Forecast, the coverage as a ring, two tiles, the gaps as a table, each core row marked) and the API change it needs (the overlay's gaps lifted from 25 to the whole core), which this phase reverted rather than ship unread.
+- **`patternSignal` is listed as not mirrored** in the admin's drift manifest, with a reason: the page reads the forecast's lists by their keys and matches no signal value, so a mirrored constant would be dead (R8).
+- **The forecast leads**: the core list first and widest, the newcomers and the distractors side by side under it. Copy states counts and past results, never "will be asked".
+- **Every list carries its track record** in one sentence ("Checked on 2023 to 2025: 93% came up again, against 9% for any option at this level"). **A list below 1.5 times its cohort is folded** to one line saying it has done no better than chance at that level so far, with Show anyway; a list with fewer than 5 papers to check says "Too few papers to check yet" instead of a figure.
+
+- [x] `FLAGS.QUESTION_INTELLIGENCE` and the drift manifest entry (`patternSignal` not mirrored, with its reason, as decided above).
+- [x] `API_PATHS.ANALYTICS_PATTERNS` and `getPatterns` in a new `src/services/apis/intelligenceApi.js`.
+- [x] The menu entry, its route group (`/intelligence/patterns`, `/intelligence` redirecting there) and its gates (`analytics:view` and the flag; the vendor's and a customer's staff alike).
+- [x] The Forecast and Topics views for the vendor and customers; the shared scope helpers (`src/lib/analyticsScope.js` and `src/hooks/useAnalyticsQuery.js`, moved out of the analytics page, which now imports them). The customer's own-bank view is deferred (above).
+- [x] Docs: a new `docs/features/intelligence.md` (indexed), `docs/arch/08-layout-navigation.md`, `01-service-layer.md`, `03-routing-auth.md`, `05-enums-constants.md`, the shared-atoms manifest, `analytics-dashboard.md`; `INTEGRATION.md`; the API's to-do list.
 
 **Exit:** a vendor and a customer staff member each see their view on the stack; the flag off hides the menu; `lint`, `check:copy` and `check:drift` are clean.
+
+**Verified (2026-11-30):**
+- A browser walk on the prod-parity stack, **24 of 24**:
+  - With the flag off, the superadmin has no Intelligence menu and `/intelligence/patterns` goes to the dashboard.
+  - With it on, the superadmin, a vendor `admin` and a customer organization's owner each see the menu, land on Patterns from `/intelligence`, and read the core with its record ("93% came up again", against 9%, general track, all levels) and the "Built from 150 previous-year papers (2021–2025)" sentence.
+  - Degree folds its distractors (4% against 4%), and Show anyway opens them; Degree on the technical track says "Too few papers to check yet".
+  - The Topics tab shows its three cards; an unknown address falls back to Forecast, all levels, general; no em dash on the page.
+- The fixture accounts are made by the walk and deleted after: the stack's old QA accounts went with the Phase 3 reseed. The flag's override is cleared, so it reads off as before.
+- `pnpm lint`, `check:copy`, `check:drift` against the stack (39 enum groups, 4 flags, 7 keys not mirrored by design) and `check:bundle` (first load 257 KB gzipped, budget 350; the page is its own lazy chunk) are clean.
+- **Left for later, recorded in `qbank-admin/docs/features/intelligence.md` and written up with what each would take in `qbank-api/doc/to-dos/question-intelligence-opportunities.md`:**
+  - The topic lists carry no track record, because the API scores only the option lists.
+  - At Degree level, English grammar options ("isn't it?", "for") reach the core. They are real options of grammar questions, not facts; the owner decides whether to keep them, mark them or leave them out.
 
 ## Phase 8: API, runs (batch or queue, a model per stage) and the prompt registry
 
