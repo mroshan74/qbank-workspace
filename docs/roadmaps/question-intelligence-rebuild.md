@@ -1,6 +1,6 @@
 # Question intelligence, rebuilt
 
-**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Phase 5 (2026-11-29): the pure pattern model with six signals, the one corpus query, and `qi:backtest` over the database, which gives the POC's verdicts on the v3 bank. Next: Phase 6, the snapshots, the forecast and the overlays.
+**Status:** Phases 0 to 2 done. Phases 0 and 1 (2026-11-26): the roadmap, the POC tags, `question-intelligence-rebuild` in the root, api, admin, writer, learner and deploy repos, and the POC commits reverted on writer, learner and deploy `main`. Phase 2 (2026-11-27, decision 0086): every surface placed under one Intelligence menu, paid work only in runs (Batch or Queue, a model per stage), prompts viewable, a results bundle, nothing for the learner app, creating new questions deferred, and the phases reordered by measured value and renumbered 0 to 22. Phase 3 (2026-11-27): the normaliser, fingerprints, the relations collection, `qi:relations` and the flag, verified on a freshly seeded stack. Phase 4 (2026-11-29): the lease queue's free work on every publish (hash edges, repeat figures, option entities), batched and paced, `NORM_VERSION` 2 with the Malayalam statement and "none" phrasings generic, the two-tenant probe 9 of 9. Phase 5 (2026-11-29): the pure pattern model with six signals, the one corpus query, and `qi:backtest` over the database, which gives the POC's verdicts on the v3 bank. Phase 6 (2026-11-29): the pattern snapshots with the forecast and each list's track record, each customer organization's overlay, and the first two routes (customers read the forecast too); a full rebuild peaks at 351 MiB under a 400 MB heap cap; the probe 16 of 16. Next: Phase 7, the Intelligence menu and Patterns in the admin.
 
 **Owner repos:**
 - This root repo: this file, `CLAUDE.md`, `INTEGRATION.md`.
@@ -293,12 +293,28 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 - An overlay is the caller's own organization's, taken from the token.
 - The memory budget: the POC's first rebuild peaked at 725 MB RSS.
 
-- [ ] `pattern_snapshots`, `maintain` in the queue, and entity statistics.
-- [ ] `GET /analytics/patterns` and `GET /analytics/patterns/overlay` (404 for the vendor), both behind the flag.
-- [ ] The `patternSignal` enum on config.
-- [ ] Docs, including the "before building a feature that reads patterns" checklist in `INTEGRATION.md`.
+**Decisions at the brief (2026-11-29):**
+- **Customers read the full forecast too** (the owner: "one of the marketing and selling points"): `GET /analytics/patterns` is open to any staff with `analytics:view`, vendor or customer; the overlay stays each organization's own.
+- **Each snapshot carries its lists' track record**: the forecast rebuilt for every year of the track with two years before it (as the backtest picks its folds), scored against that year and averaged, each list against its own cohort. Phase 7 shows it beside the lists and qualifies or hides a list with no lift.
+- **Memory is not a limit, but the rebuild is kept lean** (the owner): it holds memory only while it runs, at most every 10 minutes and only when previous-year questions changed; entity statistics are written in paced chunks and one scope is built at a time, toward 450 MB with the heap capped.
+- Left out, per R18 and R11: the "later asked" summaries, concept forecasts (Phase 9), the knowledge map (Phase 13), the `due` signal's per-entity fields, and the learner route and its cache.
+
+- [x] `pattern_snapshots`, `maintain` in the queue (System snapshots at most every 10 minutes when the corpus changed; overlays every minute at most when an organization's questions did; none for a removed organization), and entity statistics on `entities` (paced, only where changed).
+- [x] The snapshot builders and the track record in `pattern-model.ts`.
+- [x] `GET /analytics/patterns` (any staff with `analytics:view`) and `GET /analytics/patterns/overlay` (the caller's own; 404 for the vendor), both behind the flag.
+- [x] The `patternSignal` enum on config.
+- [x] `probe:question-intelligence` covers the overlays and the routes, and its cleanup now really removes what it makes.
+- [x] Docs, including the "before building a feature that reads patterns" checklist in `INTEGRATION.md` (track records beside lists; no learner reader).
 
 **Exit:** 14 snapshots built on the stack; the overlay is built for a customer test organization; RSS within the POC's figures; the probe covers the overlay's scoping.
+
+**Verified (2026-11-29):**
+- 14 System snapshots on the stack, over 14,858 previous-year questions; the general track's all-levels core starts ഇന്ത്യ, തിരുവനന്തപുരം, ഇടുക്കി, ജവഹർലാൽ നെഹ്റു, കേരളം.
+- **Memory, with the heap capped at 400 MB** (`NODE_OPTIONS`, a new local-only pass-through in `compose.local.yml`): a full rebuild with all 29,409 entity writes peaked at **351 MiB** in 65 s; one with no entity to rewrite, 368 MiB in 10 s. Uncapped on a large box the heap grew to 667 MiB before V8 collected, and fell to 90 MB heap and 174 MB RSS within a minute: garbage, not need.
+- **Track records** (general track, three held-out years 2023 to 2025; 7th level 2024 only): all levels, the core 93% against 9% (10.3 times), the newcomers 43% against 6% (6.9), the distractors 32% against 10% (3.1); **degree level, the distractors 4% against 4% (0.9): no lift**, as the backtest found. A first version held out only the latest year, 2025, nine papers so far, and read noise (the distractors 0%); it now averages the years, as the backtest does.
+- `probe:question-intelligence`: **16 of 16**, now with each organization's overlay (A: 2 questions, both matching a previous-year one, one duplicate pair in its bank; B: 1 and 1, none), the vendor's overlay 404, a customer reading the full snapshot (50 core entries, its track record), and both routes 404 with the flag off.
+- **Found and fixed:** the Phase 4 probe's cleanup never removed its questions (a published question cannot be purged straight away, the vendor cannot delete another organization's question, and the probe did not check the answers), so three probe questions sat published in two removed organizations, and the first overlay pass built overlays for them. The probe now bins each question with its own organization's admin, deletes its test rows from the database and checks it; overlays are no longer built for a removed organization; the three leftovers were deleted.
+- The stack is left with the api on its defaults (no heap cap, the 60 s queue), 14 System snapshots, no customer question. `pnpm run build` and lint are clean.
 
 ## Phase 7: Admin, the Intelligence menu and Patterns
 
@@ -308,7 +324,7 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 - **The Intelligence menu** (R14) is created here: a top-level item in Main beside Analytics, behind the flag and `analytics:view`.
 - **Intelligence › Patterns:** the vendor sees the forecast; a customer sees Patterns as the menu's only child, showing their own bank against the previous-year core.
 
-**Brief to give:** the redesign of the POC's nine stacked cards: what leads, how the views are split (tabs or sections), how evidence is worded (papers and years, never a prediction), the level and track scope control, and the customer's view.
+**Brief to give:** the redesign of the POC's nine stacked cards: what leads, how the views are split (tabs or sections), how evidence is worded (papers and years, never a prediction), the level and track scope control, and the customer's view. Customers read the full forecast too (Phase 6). Each list's **track record** sits beside it, and a list with no lift (degree-level distractors) is qualified or hidden. Mirror `patternSignal`, which the admin's drift check will list until then.
 
 - [ ] `FLAGS.QUESTION_INTELLIGENCE`, the mirrored enums and their labels, and drift manifest entries.
 - [ ] `API_PATHS` and the service functions.
