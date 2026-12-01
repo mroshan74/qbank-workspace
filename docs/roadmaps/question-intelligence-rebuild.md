@@ -764,6 +764,26 @@ Decided in Phase 2 (2026-11-27), decision 0086. Each UI phase re-confirms its ro
 - The admin: `pnpm lint` (17 warnings, none in the page's files), `check:copy`, `check:drift` (46 enum groups) and `check:bundle` clean. No API change.
 - **The real data untouched:** 101 concepts (99 waiting), 96 named options, 14 maps, no run; the flag on by override, as found. No paid run.
 
+### The knowledge graph's regression before Phase 17 (2026-12-01)
+
+The owner asked for a full regression of the Knowledge graph page before moving on: an exploratory browser pass on the stack and an independent read of the page's code. Fourteen problems were found and fixed in `qbank-admin` (listed in `docs/features/knowledge-graph.md`, "Regression before Phase 17"):
+- the search's list hidden under What stands out;
+- an empty level saying "Check back in a few minutes" for ever;
+- Escape in real full screen ending everything at once (Chrome takes the key; the page now asks for it with the Keyboard Lock API);
+- a pick opening too far out to read its neighbours;
+- the Explorer shrinking out of reading as rings opened, and not refitting after Clear;
+- an old Explorer selection over a new canvas;
+- a presenting step left marked;
+- a subject singled out surviving a level without it;
+- a presenting walk reused from another level;
+- On the map carrying another option's Focus;
+- What stands out listing options not on the map;
+- Copy link claiming success when refused;
+- `F` and `P` acting behind the drawer;
+- an explorer card unreachable by keyboard, and the search's highlighted hit unnamed for a screen reader.
+
+Verified: a walk of the fixes, 18 of 18; the phase walks again, 58, 28, 54 and 63 of each; the gates clean; the first load unchanged at 260.3 KB. Left as gaps: Fit every card's overview is small to read; the bar wraps at 1024 px; the Degree level's grammar options (a data matter, in the API's to-do).
+
 ## Phase 17: API, same-fact repeats (embeddings and verdicts as a run stage)
 
 **POC reference:** `de208d5` (vector half), from these files: `question-embedding.service.ts`, `question-vector-index.service.ts`, `schemas/question-vector/`, `prompts/verdict-prompt.ts`, the `vectorEdges`, `runVerdictJob`, `markLaterAsked`, `refreshStandalone`, `listRelations` and `review` parts of the service, and `question-intelligence.controller.ts`.
