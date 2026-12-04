@@ -1060,6 +1060,8 @@ Verified: a walk of the fixes, 18 of 18; the phase walks again, 58, 28, 54 and 6
 
 **Exit:** every trunk holds the feature. Every rebuild branch is merged and nothing is pushed. The owner has the deploy order.
 
+**After the merge:** the Intelligence › Overview rework (owner, 2026-12-04; the artboard approved the same day) is its own roadmap, [qbank-admin/docs/roadmaps/intelligence-overview-2026-12.md](../../qbank-admin/docs/roadmaps/intelligence-overview-2026-12.md), on a branch `intelligence-overview-2026-12` cut from `master` in `qbank-admin` and `qbank-api` once this phase has merged. It is checked against the run history restored in Phase 22a.
+
 ---
 
 ## Risks and non-goals
