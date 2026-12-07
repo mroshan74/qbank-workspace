@@ -189,11 +189,30 @@ Risks to the figure: Malayalam conjunct and chillu errors (measured in POC 2; a 
 
 Each phase ports from the tag what the POC proved and builds the rest to the house rules. One phase a session, on a branch `pdf-question-import` cut from each trunk, merged together on the owner's yes.
 
-### Phase 0: docs
+### The owner's UI direction for the product track (2026-12-08)
 
-- [ ] `qbank-api/doc/roadmaps/pdf-question-import.md` takes over from this file for the product track (this file keeps the POC record and points there); decision 0087 finalised; the "PDF import contract" in `INTEGRATION.md` (permission, flag, routes, enums); the pointer in the root `CLAUDE.md` refreshed.
+Taken at the end of the POC, from the owner's look at the POC screens. These bind Phases 0, 3 and 4 and supersede the POC's placement and layout; the API phases are unchanged.
 
-**Exit:** indexed in each repo's doc README.
+| # | Decision |
+|---|---|
+| U1 | **PDF extractor is a main sidebar menu of its own**, at the same level as Intelligence and listed after it, not an item under PYQs. Its pages sit under it (the list, an import's page); the Exam Papers row action stays as a way in. |
+| U2 | **Nothing is built until an artboard is approved.** Phase 0 researches how PDF upload, extraction and import screens are done elsewhere (web research, with what each gets right and wrong), and draws an artboard of every component on the design canvas, in the house process of the Overview, Runs, Patterns, Knowledge graph, Concepts and Explanations reworks (`qbank-admin/docs/roadmaps/intelligence-explanations-2026-12.md` is the model). Code for a UI phase starts only once the owner has approved its boards. |
+| U3 | **Not verbose.** The page, the drawer and the modals say less: no repeated button labels, no figure said twice, nothing the row already shows. The style and colours of Analytics › Overview (`qbank-admin/src/pages/analytics/AnalyticsOverview.jsx` and its parts) are the reference for the shell and the tiles. |
+| U4 | **Text coloured to scan**, as Integrations › Post history does (`qbank-admin/src/pages/integrations/post-history/`): the key words of a row or a card carry the tone, the rest stays quiet, so the eye lands on the number, the answer and the flag. |
+| U5 | **Everything shown, nothing dumped**: the data is there but digestible, folded or in a drawer where it is not needed at a glance. |
+| U6 | **No tabs where the rest of the app uses the segmented control** (the POC's Waiting, Accepted, Rejected, Skipped, Failed) and no toggle that the rest does not use; one set of controls, the app's. |
+| U7 | **Dropdowns open under their field**, not offset from it (the POC's selects in the upload dialog); the `UNDER_THE_FIELD` props the Explanations and Concepts toolbars use. |
+| U8 | **The review page reads like the question paper editor**: the question's crop followed by the question itself, the way `qbank-admin/src/pages/question-paper-editor/` lays a paper out, so a reviewer reads print then draft down the page. |
+| U9 | **The layout type is recorded when the text is extracted** (Malayalam only, bilingual facing pages, English only, mixed; the API stores it as `layout` on the import and the language of each question on its item) and shown where it helps a reviewer. |
+
+### Phase 0: docs, research and the artboard (an owner gate, no UI code)
+
+- [ ] `qbank-api/doc/roadmaps/pdf-question-import.md` takes over from this file for the product track (this file keeps the POC record and points there); decision 0088 cited; the "PDF import contract" in `INTEGRATION.md` (permission, flag, routes, enums); the pointer in the root `CLAUDE.md` refreshed.
+- [ ] Research (U2): how PDF upload, extraction and import screens are done in the products that do it well (document processing, OCR review, data import wizards), what each gets right and wrong for a reviewer reading print against a draft, written up in the admin's roadmap as the Explanations rework did.
+- [ ] The artboard on the design canvas (U2 to U9): the PDF extractor menu and its list, the upload flow with its price step, an import's page with its summary, the segmented control and the review of crop then question (U8), the Skipped view, the empty states, and a Light and Black board each; the picks recommended first, for the owner's approval.
+- [ ] `qbank-admin/docs/roadmaps/pdf-extractor-ui.md` (or a section of the admin's copy of this roadmap): the boards, the picks and what each UI phase builds from them.
+
+**Exit:** the owner has approved the artboard; the docs are indexed. Not before.
 
 ### Phase 1: the probe and the figures on the trunk
 
@@ -213,15 +232,15 @@ Each phase ports from the tag what the POC proved and builds the rest to the hou
 
 **Exit:** the probe passes with the stand-in; one real Luna run on one paper within the preview's price; accepted items on the paper as drafts in number order.
 
-### Phase 3: admin PDF imports page and upload
+### Phase 3: admin PDF extractor menu, list and upload (from the approved boards)
 
-- [ ] `apiPaths`, `pdfImportsApi.js`, the nav entry, `pages/pdf-imports/`, the upload dialog (file drop, `ExamPaperPicker`, the new-paper prefill, the price step), the Exam Papers row action; `docs/features/pdf-import.md`; the drift and copy checks.
+- [ ] The PDF extractor main menu after Intelligence (U1), the list page in the Overview's style (U3, U4), the upload flow with its price step and dropdowns under their fields (U7), the Exam Papers row action; `apiPaths`, `pdfImportsApi.js`, `docs/features/pdf-import.md`; the drift and copy checks. The POC's pages under PYQs are removed.
 
 **Exit:** an upload starts and its row shows progress on the stack.
 
-### Phase 4: admin import review page
+### Phase 4: admin import review page (from the approved boards)
 
-- [ ] Cards with the crop and the narrowed `QuestionSheet` (maths rendered), flags, Accept, Reject, Edit and accept, Accept all unflagged, Stop, polling, the Skipped tab with each number's reason and crop.
+- [ ] The review page as the paper editor reads (U8): the crop followed by the question on the writer's `QuestionSheet` (maths rendered), the tones to scan (U4), the segmented control (U6), the layout type where it helps (U9), flags, Accept, Reject, Edit and accept, Accept all unflagged, Stop, polling, Skipped with each number's reason and crop, a guard against accepting a number the paper already holds (decision 0088).
 
 **Exit:** a reviewer walks one paper end to end on the stack; every accepted question is on the paper; the checks pass.
 
