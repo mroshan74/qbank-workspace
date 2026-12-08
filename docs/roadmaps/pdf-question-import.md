@@ -242,9 +242,9 @@ Taken at the end of the POC, from the owner's look at the POC screens. These bin
 
 ### Phase 4: admin import review page (from the approved boards)
 
-- [ ] The review page as the paper editor reads (U8): the crop followed by the question on the writer's `QuestionSheet` (maths rendered), the tones to scan (U4), the segmented control (U6), the layout type where it helps (U9), flags, Accept, Reject, Edit and accept, Accept all unflagged, Stop, polling, Skipped with each number's reason and crop, a guard against accepting a number the paper already holds (decision 0088).
+- [x] The review page as the paper editor reads (U8): the crop followed by the question in the quiet `QuestionContent`, with the writer's `QuestionSheet` as the quick edit (maths rendered), the tones to scan (U4), the segmented control (U6), the layout type where it helps (U9), flags, Accept, Reject with a reason, the soft Delete with a reason, Quick edit kept on the card until Accept, Undo, Stop, polling, Skipped with each number's reason and crop and Enter by hand, a guard against accepting a number the paper already holds (decision 0088). No Accept all: the owner withdrew it at the artboard's round 3 and again at the Phase 4 brief (every question is reviewed one by one), so the "Accept all unflagged" this line once named is not built. Built in `qbank-admin` on 2026-12-08 (its roadmap, Phase 4, D21) and walked on the stack, 50 of 50.
 
-**Exit:** a reviewer walks one paper end to end on the stack; every accepted question is on the paper; the checks pass.
+**Exit:** met on 2026-12-08: a reviewer walks one paper end to end on the stack; every accepted question is on the paper as a draft in number order; the checks pass.
 
 ### Phase 5: the local stack, the measurements and the deploy files
 
