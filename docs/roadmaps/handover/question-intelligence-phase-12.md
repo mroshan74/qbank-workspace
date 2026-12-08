@@ -1,0 +1,45 @@
+Continue the question intelligence rebuild: start Phase 12, the admin's Intelligence › Concepts.
+
+The plan is the workspace root's docs/roadmaps/question-intelligence-rebuild.md. Read its status header, the decisions taken up front (R1 to R22, R19 and R21 above all), the session protocol, the surface map, the "Phase 12: Admin, Intelligence › Concepts" section, and the "Decisions at the brief" and "Verified" notes of Phases 9 to 11 (Phase 9 built concepts in the API, Phase 10 seeded them back, Phase 11 built Overview, Runs and Prepare run in the admin). Phases 0 to 11 are done and committed on the branch question-intelligence-rebuild in every repo (Phase 11: api 77ce070, admin 58bf9f1, root 40879b9); nothing is pushed.
+
+Also read:
+- qbank-admin/CLAUDE.md (all hard rules), qbank-admin/DESIGN.md (§6.13, the page rules), qbank-admin/docs/features/intelligence.md (the menu, Patterns, Overview, Runs and Prepare run as built), qbank-admin/docs/arch/12-user-facing-copy.md, docs/arch/08-layout-navigation.md and the shared-atoms manifest docs/arch/11-shared-atoms-manifest.md.
+- qbank-api/doc/02-modules.md, the QuestionIntelligenceModule's "Concepts" section (the stage, the prompt, the gate, the merge, the snapshots and both routes with their response shapes) and its "Runs" section. qbank-api/CLAUDE.md, the Question intelligence rules (1) to (13).
+- INTEGRATION.md's "Question intelligence contract (0079)" with its "Rebuild progress" note.
+- The POC's page, for what it did and not for how it looked: git -C qbank-admin show poc/question-intelligence-2026-11:<path> for src/pages/concept-review/ (ConceptReview.jsx, sections/ConceptList.jsx, components/ConceptCard.jsx, hooks/useConceptReview.js) and docs/features/concept-review.md. It lived at AI › Concepts and had a Build concepts dialog; building is now a concepts run from Intelligence › Runs, so that dialog is not carried. The admin UI is built fresh, never copied from the POC.
+- What Phase 11 built that this page should reuse: src/pages/intelligence/ (shared/, runs/components/run-drawer/ and its AnswersTab), src/modals/intelligence-prompt/ (PromptDialog, PromptView), src/hooks/useIntelligenceAccess.js, src/services/apis/intelligenceApi.js, and the Overview's "waiting for review" figure.
+
+What exists in the API for this phase (built, committed):
+- GET /intelligence/concepts?status&kind&merged&split&q&page&limit: each concept's slug, kind, labels (en, ml), aliases, members (entityId, norm, label, labels, papers, asAnswer, subjectIds, otherMeanings, promptUsed), subtopicIds, questionCount, review (status, by, at), model, promptVersion; most asked first; counts { concepts, pendingMerges, splitEntities, entitiesWithConcept, entitiesWithout }. merged=true is two or more members; split=true is the concepts of an entity with two or more meanings (R21: ശനി is Saturday in Mental Ability and Saturn in Science).
+- PATCH /intelligence/concepts/:id/review { status: auto | confirmed | rejected }. Rejected: its entities and questions let go of it at once and it stays as a tombstone, never joined again. Confirmed or back to auto: each member points at it again. A change to the concepts makes the pattern snapshots stale, so the next rebuild reads it.
+- Both routes are question:moderate (not intelligence:read), behind the question-intelligence flag, for the System organization only (403 "Concepts are for the vendor team only").
+- conceptKind and conceptReviewStatus are on /api/config and listed in the admin's NOT_MIRRORED until this phase; mirroring them with labels is part of it. The writer's and learner's manifests stay for Phases 21 and 22.
+- Each member's promptUsed (version, model, preset, mode, try, the exact input) is what "Prompt used" shows (R19).
+
+Follow the session protocol exactly. Post a brief before writing any code: what, why, how, where, open questions, with ASCII or HTML mockups for every new layout (the Concepts page, the concept card, a split word, the Prompt used view, the empty states). It must cover:
+- Where it sits (Main › Intelligence › Concepts, after Patterns or where the surface map puts it) and who sees it: the permission (question:moderate as the API has it, or intelligence:read with review on question:moderate; say which and why), the flag, vendor only.
+- The views: Waiting, Confirmed and Rejected, and whether merges (two or more spellings) and split words get their own filter or come first; the search, the kind filter and the counts the API gives.
+- The card: the English and Malayalam names, the spellings with their papers and as-answer counts, the subjects of each meaning, the other meanings of a split word, the questions count, the model and prompt version, and the actions (Confirm, Not the same thing, Undo back to auto) with what each does to the questions and the patterns in words a reviewer understands.
+- "Prompt used": where it opens (the Phase 11 prompt dialog or a view of its own) and how it shows the version and the exact input sent.
+- Links to and from the page: Overview's "waiting for review" figure, a run's answers in the run drawer, a concept's questions on the Questions list if a filter exists, and Patterns' concept forecast. Say which need an API change and keep any API change small, on the same branch, with its docs.
+- What a reviewer sees when no concepts run has happened yet, and the one way to start one (Intelligence › Runs).
+- The enum seam (conceptKind and conceptReviewStatus mirrored with labels) and the copy for every label, status, action, toast and empty state.
+
+Wait for my answers. Record them under the phase's "Decisions at the brief". Then build, verify on the prod-parity stack, update the docs in the same change, tick the boxes, update the status header, report, and stop. Commit only when I say yes, one commit per repo. Never push.
+
+Verification: a browser walk on the stack (Playwright from qbank-admin), as the superadmin and as a vendor admin, and as a customer's owner who must not see the page, making its own accounts and deleting them after. Confirm one concept, reject one and undo both, and show that a review reaches the next snapshot (the exit: "reviewing a merge on the stack changes the next snapshot"); show a split word (ശനി) and a member's Prompt used with its version and input; check the flag off hides everything. Every review the walk makes on a real concept is put back as it was found: Saturn stays confirmed, Wood stays rejected, the rest auto. Run pnpm lint, check:copy, check:drift and check:bundle in the admin, and lint, build and probe:question-intelligence in the API if the API changes. No paid run is needed for this phase; if one seems useful, show me its priced preview first and wait for my yes.
+
+Rules that still hold:
+- Every change goes on the branch question-intelligence-rebuild in each repo; no master or main.
+- Never commit my uncommitted edits to the root .gitignore or qbank-api/doc/api-spec/environments/local.yml, nor the root's docs/roadmaps/handover/ folder.
+- qbank-api/.env names Atlas production. Run scripts against the stack only, with MONGODB_URI=mongodb://127.0.0.1:27018/qbank node dist/scripts/..., never with --env-file.
+- The OpenAI key is only in qbank-api/.env and .env.local, not my shell. For a paid run I have said yes to, read only the OPENAI_API_KEY line from .env.local into the stack's api container, never print it, and take it off the stack after.
+- The local stack sends real SMS: never call /auth/mobile/*.
+- Use 127.0.0.1, not localhost, for the stack's ports. Rebuild web with --no-deps (otherwise it recreates the api). For a walk or probe that needs the queue, give the api QUESTION_INTELLIGENCE_QUEUE_INTERVAL_MS=10000 and put it back after.
+- The stack's database holds 101 real concepts with 101 members and 96 named entities, restored from data/dumb/*.bulk.v1.json (Saturn confirmed, Wood rejected): nothing may overwrite them. The superadmin is superadmin / ChangeMe123!, and there are no QA accounts; a walk creates its own and deletes them (users named qiwalk*). If a walk runs the concept-stand-in preset, clean up as the probe does: delete concepts whose model is stand-in*, pull them from questions' intelligence.conceptIds, unset concepts and conceptAnswer on entities whose conceptAnswer.promptUsed.model is stand-in*, delete the runs and their items.
+- The question-intelligence flag is on by override on the stack; leave it as found.
+- probe:question-intelligence needs a fully indexed bank, WAIT_SECONDS=300, and SUPERADMIN_USERNAME and SUPERADMIN_PASSWORD set.
+- Nothing paid runs without a priced sample and my yes (R9). Nothing that calls a model is queued from a publish (0086 D2).
+- No em dashes in user-facing copy, including API exception messages.
+- Port POC files with git show <tag>:<path> > file, never through the Write tool (it mangles \u escapes). Repo files are CRLF; run pnpm exec eslint --fix on the files you change.
+- The Bash tool cuts off heredocs over about 8 KB: write long scripts to the scratchpad with the Write tool and run them. In Git Bash, set MSYS_NO_PATHCONV=1 before docker exec or docker cp with container paths.
