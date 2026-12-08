@@ -207,36 +207,38 @@ Taken at the end of the POC, from the owner's look at the POC screens. These bin
 | U8 | **The review page reads like the question paper editor**: the question's crop followed by the question itself, the way `qbank-admin/src/pages/question-paper-editor/` lays a paper out, so a reviewer reads print then draft down the page. |
 | U9 | **The layout type is recorded when the text is extracted** (Malayalam only, bilingual facing pages, English only, mixed; the API stores it as `layout` on the import and the language of each question on its item) and shown where it helps a reviewer. |
 
+> **These phases are owned and recorded by [qbank-api/doc/roadmaps/pdf-question-import.md](../../qbank-api/doc/roadmaps/pdf-question-import.md) since 2026-12-08**, which took over from this file as its Phase 0 says; the boxes below are the plan as first written, ticked here only to say a phase is done, with the owner's amendments (no Luna default, no accept-unflagged, Delete beside Reject, no Retry, the random ten-paper pilot) recorded there. Phases 0 to 5 done 2026-12-08; Phase 6 started the same day and open: the review, the rest of the 54 on a fresh database and the export are the owner's.
+
 ### Phase 0: docs, research and the artboard (an owner gate, no UI code)
 
-- [ ] `qbank-api/doc/roadmaps/pdf-question-import.md` takes over from this file for the product track (this file keeps the POC record and points there); decision 0088 cited; the "PDF import contract" in `INTEGRATION.md` (permission, flag, routes, enums); the pointer in the root `CLAUDE.md` refreshed.
-- [ ] Research (U2): how PDF upload, extraction and import screens are done in the products that do it well (document processing, OCR review, data import wizards), what each gets right and wrong for a reviewer reading print against a draft, written up in the admin's roadmap as the Explanations rework did.
-- [ ] The artboard on the design canvas (U2 to U9): the PDF extractor menu and its list, the upload flow with its price step, an import's page with its summary, the segmented control and the review of crop then question (U8), the Skipped view, the empty states, and a Light and Black board each; the picks recommended first, for the owner's approval.
-- [ ] `qbank-admin/docs/roadmaps/pdf-extractor-ui.md` (or a section of the admin's copy of this roadmap): the boards, the picks and what each UI phase builds from them.
+- [x] `qbank-api/doc/roadmaps/pdf-question-import.md` takes over from this file for the product track (this file keeps the POC record and points there); decision 0088 cited; the "PDF import contract" in `INTEGRATION.md` (permission, flag, routes, enums); the pointer in the root `CLAUDE.md` refreshed.
+- [x] Research (U2): how PDF upload, extraction and import screens are done in the products that do it well (document processing, OCR review, data import wizards), what each gets right and wrong for a reviewer reading print against a draft, written up in the admin's roadmap as the Explanations rework did.
+- [x] The artboard on the design canvas (U2 to U9): the PDF extractor menu and its list, the upload flow with its price step, an import's page with its summary, the segmented control and the review of crop then question (U8), the Skipped view, the empty states, and a Light and Black board each; the picks recommended first, for the owner's approval.
+- [x] `qbank-admin/docs/roadmaps/pdf-extractor-ui.md` (or a section of the admin's copy of this roadmap): the boards, the picks and what each UI phase builds from them.
 
 **Exit:** the owner has approved the artboard; the docs are indexed. Not before.
 
 ### Phase 1: the probe and the figures on the trunk
 
-- [ ] `pnpm run pdf:probe` ported from the tag: the parser, the normaliser, the LaTeX conversion, the prompt; the measured image tokens a crop and output tokens a question in the price table or a `PDF_IMPORT_ESTIMATE` constant.
+- [x] `pnpm run pdf:probe` ported from the tag: the parser, the normaliser, the LaTeX conversion, the prompt; the measured image tokens a crop and output tokens a question in the price table or a `PDF_IMPORT_ESTIMATE` constant.
 
 **Exit:** the probe reproduces the POC's answers on the three papers.
 
 ### Phase 2a: API parse, render, upload, worker
 
-- [ ] `pdfjs-dist` and `@napi-rs/canvas` (the musl build checked on `node:22-alpine`); `src/pdf-import/` schemas, `pdf-parser.service.ts`, `pdf-renderer.service.ts`, `pdf-import-queue.service.ts`; the upload, list, detail, items, crop and cancel routes; `question:import`; the flag; the enums on `/api/config`; a `probe:pdf-import` script with a stand-in model.
+- [x] `pdfjs-dist` and `@napi-rs/canvas` (the musl build checked on `node:22-alpine`); `src/pdf-import/` schemas, `pdf-parser.service.ts`, `pdf-renderer.service.ts`, `pdf-import-queue.service.ts`; the upload, list, detail, items, crop and cancel routes; `question:import`; the flag; the enums on `/api/config`; a `probe:pdf-import` script with a stand-in model.
 
 **Exit:** the probe parses the three papers on the stack with the stand-in; items and crops written; answers and deletions match Phase 1.
 
 ### Phase 2b: API extraction and review
 
-- [ ] `POST /pdf-imports/preview` (Luna default, `PDF_IMPORT_MODEL`), the extract step with the checks and the Terra second try, spend from usage; accept with an edited payload, reject, `POST /pdf-imports/:id/accept-unflagged`; crops and the PDF removed 30 days after `done`.
+- [x] `POST /pdf-imports/preview` (Luna default, `PDF_IMPORT_MODEL`), the extract step with the checks and the Terra second try, spend from usage; accept with an edited payload, reject, `POST /pdf-imports/:id/accept-unflagged`; crops and the PDF removed 30 days after `done`.
 
 **Exit:** the probe passes with the stand-in; one real Luna run on one paper within the preview's price; accepted items on the paper as drafts in number order.
 
 ### Phase 3: admin PDF extractor menu, list and upload (from the approved boards)
 
-- [ ] The PDF extractor main menu after Intelligence (U1), the list page in the Overview's style (U3, U4), the upload flow with its price step and dropdowns under their fields (U7), the Exam Papers row action; `apiPaths`, `pdfImportsApi.js`, `docs/features/pdf-import.md`; the drift and copy checks. The POC's pages under PYQs are removed.
+- [x] The PDF extractor main menu after Intelligence (U1), the list page in the Overview's style (U3, U4), the upload flow with its price step and dropdowns under their fields (U7), the Exam Papers row action; `apiPaths`, `pdfImportsApi.js`, `docs/features/pdf-import.md`; the drift and copy checks. The POC's pages under PYQs are removed.
 
 **Exit:** an upload starts and its row shows progress on the stack.
 
@@ -248,8 +250,8 @@ Taken at the end of the POC, from the owner's look at the POC screens. These bin
 
 ### Phase 5: the local stack, the measurements and the deploy files
 
-- [ ] `qbank-admin/nginx.conf` `client_max_body_size` 2m to 5m; the API Dockerfile's `data/jobs/pdf-import` and the canvas build; the env keys in `qbank-deploy/README.md` and `.env.example` (where, whether needed, how to get); the flag on in the local stack only, `false` in the registry and on the server.
-- [ ] Three real papers (one per layout) on the prod-parity stack with the API heap capped at 400 MB; peak memory, CPU time a paper and spend against the preview recorded here, with a line on what the VPS needs before the flag goes on there.
+- [x] `qbank-admin/nginx.conf` `client_max_body_size` 2m to 5m; the API Dockerfile's `data/jobs/pdf-import` and the canvas build; the env keys in `qbank-deploy/README.md` and `.env.example` (where, whether needed, how to get); the flag on in the local stack only, `false` in the registry and on the server.
+- [x] Three real papers (one per layout) on the prod-parity stack with the API heap capped at 400 MB; peak memory, CPU time a paper and spend against the preview recorded here, with a line on what the VPS needs before the flag goes on there.
 
 **Exit:** the walk passes within the cap; the server deploy carries the code with the feature off.
 
