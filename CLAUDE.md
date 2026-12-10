@@ -60,13 +60,16 @@ The admin and learner dev origins must be named in the API's `CLIENT_URL`, or le
 
 ```bash
 cd qbank-deploy
-docker compose -f compose.local.yml up -d --build
-docker compose -f compose.local.yml --profile seed run --rm seed   # safe to re-run
+cp -n .env.local.example .env.local   # once: this machine's settings (the OpenAI key, the queues)
+./scripts/local.sh up -d --build
+./scripts/local.sh --profile seed run --rm seed   # safe to re-run
 # → http://localhost:8080  (admin)
 # → http://localhost:8081  (learner)
 # → http://localhost:8082  (writer)
 # → http://localhost:8083  (homepage)
 ```
+
+**Run the local stack through `scripts/local.sh`**, which hands compose `.env` and then `.env.local`: plain `docker compose -f compose.local.yml` reads `.env` only, so a rebuild through it drops whatever `.env.local` holds (the OpenAI key among it). Every variable the stack reads is listed in `qbank-deploy/.env.example` (the server's, optional ones commented with a note) and, in the same order, in `.env.local.example` (this machine's); `scripts/check-env-examples.sh` fails when the two differ, so change both together.
 
 That seed step runs `qbank-deploy/scripts/bootstrap.mjs` inside the api image and covers the System organization, the superadmin, the taxonomy and all 163 papers. It is idempotent. **The server uses the identical profile against `compose.prod.yml`**, so this rehearses the real bootstrap rather than a local approximation — the server runbook, commands only, is [qbank-deploy/QUICKSTART.md](qbank-deploy/QUICKSTART.md).
 
