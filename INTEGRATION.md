@@ -707,6 +707,24 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 4. Does it name a new enum value, flag or reason? Add it to the four-export block, `/api/config`, the admin's mirror and the two drift manifests in the same change.
 5. Does it touch the server? It must work with the flag off, and nothing of it may run there until the owner switches the flag on.
 
+## Pipelines contract (0090)
+
+**Status: drafted 2026-12-10 on the owner's approval of the artboard (Phase 0 of [qbank-admin/docs/roadmaps/pipelines-2026-12.md](qbank-admin/docs/roadmaps/pipelines-2026-12.md), [decision 0090](qbank-api/doc/decisions/0090-pipelines-read-model.md), proposed). Nothing built yet: the API's routes come in Phase 1, the admin's pages in Phases 3 to 7, on the branch `pipelines-2026-12` in `qbank-api`, `qbank-admin` and this root.**
+
+- **What it is.** One read model over the three modules that run paid AI work: question intelligence (0086), the AI classifier (0089) and the PDF question import (0088). The admin draws one **Pipelines** menu (Overview, Pipelines, a page per pipeline, Runs, Prompts) and one **Review** menu (an inbox, then Concepts, Explanations, Classifications and PDF drafts, each with Waiting and Reviewed) from it. Intelligence keeps Patterns and Knowledge graph; the AI and PDF extractor menus go, every old address redirected.
+- **The three rules.** (1) **Read only.** `/pipelines/*` writes nothing: starting, pricing, stopping, retrying, a second try and every review action keep their module's own routes, and a run's row opens its module's own drawer. (2) **No new permission.** A pipeline appears for whoever reads it today (`intelligence:read` with the `question-intelligence` flag, `ai-tagging:read`, `question:import` with the `pdf-question-import` flag), a review kind behind its own page's gate; the menus show when any one is held. (3) **No model spend**: every figure is read from what the three modules already stored.
+- **Endpoint seam (Phase 1).** `GET /pipelines` (the caller's pipelines: stages with the current model and prompt version, the last run, this month's spend and runs, what waits, the queue's state); `GET /pipelines/:pipeline` (one pipeline's page); `GET /pipelines/runs?pipeline=&status=&mode=&model=&q=&page=&limit=` (every run in the intelligence runs' row shape plus `pipeline`, a PDF import's stages mapped onto `stages[].counts`); `GET /pipelines/overview` (this and last month's spend and calls, `byDay` total and a pipeline, `byPipeline`, `byModel` and `byStage` split Batch and Queue, a queue state a pipeline, the waiting total, Coverage and The bank, the last 20 runs a pipeline; held 60 s); `GET /pipelines/prompts` (every version of every stage's prompt, the classifier's and the PDF import's served for the first time, with runs and spend a version); `GET /pipelines/review` (waiting, the oldest and reviewed, a kind). The admin adds `pipelinesApi.js` and the `API_PATHS` entries in its Phase 3.
+- **Enum seam.** One new block, `pipelineId` (`intelligence`, `classifier`, `pdf_import`), on `/api/config`; the admin mirrors it as `PIPELINE_ID` (exact in `check:drift`) and the learner's and writer's drift manifests list it as back office only, all in the API's Phase 1 change and the admin's Phase 3.
+- **Spend seam.** The month's total is the three modules' own figures added, which `probe:pipelines` checks. A PDF import's spend counts every paid call, a retry included, rather than summing items whose `costUsd` a retry overwrites (0090, P6). `monthStartIst` lives once, in `qbank-api/src/common/`.
+- **Copy seam (the admin).** The pipeline names Intelligence, AI classifier and PDF extractor; a pipeline's stages as circles with a hover card; filters behind a filter button that ends the row of toggles or tabs; every page toggle and tab in the `StatusSegmentedControl` look (the admin's `DESIGN.md` §6.13). No counts in the menus.
+- **Deploy order.** The API first (a newer admin against an older API gets 404 on `/pipelines/*`); the admin's old pages stay until its Phase 7, so the two can ship apart until then.
+
+### Before building a feature that touches a pipeline
+
+1. Does it start, stop or change a run, or review an answer? Use the module's own route, never `/pipelines`.
+2. Does it add a fourth pipeline? Give it a `PipelineSource`, a `pipelineId` value (with the mirrors), its gate and flag, and its spend in the overview's total.
+3. Does it show a figure a module's own page already shows? Read it from the same source, so the two can never disagree.
+
 ## The "tagging" handoff workflow
 
 The repos already hand work to each other through cross-repo notes. Formalize it — an agent working in one repo requests work from another by dropping a note the sibling repo's agent will pick up:
