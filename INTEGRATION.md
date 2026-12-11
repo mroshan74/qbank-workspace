@@ -940,7 +940,7 @@ The Consumer Download MVP added a **second frontend** and the API surface behind
 | `POST /api/auth/mobile/register` | `@Public()` | Holds the profile on the OTP challenge and sends the code; returns the same shape as `start`. **Creates no account** |
 | `POST /api/auth/mobile/verify` | `@Public()` | Creates the account from the held profile when this was a sign-up, then calls `login()` verbatim — one token shape for staff and learners |
 | `POST /api/auth/mobile/resend` | `@Public()` | |
-| `GET /api/papers/published` | `@Public()` | Learner list. Fixes `examType` to `exam_paper` rather than inheriting the admin default |
+| `GET /api/papers/catalogue` | `@Public()` | Every published original paper in one answer (0065). The paged learner list, `GET /api/papers/published`, went in the app audit's Phase 1 (2026-12): the learner app stopped calling it in `ffb64e7` |
 | `GET /api/papers/:id` | `@Public()` | Summary for the shared link **before** sign-in. No questions, no answers |
 | `GET /api/papers/:id/render-document` | `paper:read`, 20/min | The one content endpoint |
 | `POST /api/papers/:id/downloads/claim` | `paper:download`, 60/hr | → `{ traceId, customerId, claimId }`. **The entitlement gate**. The learner's existing code for the paper since 0071 |
