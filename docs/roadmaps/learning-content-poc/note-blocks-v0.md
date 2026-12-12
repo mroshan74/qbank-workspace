@@ -8,6 +8,7 @@ Part of [../learning-content-poc.md](../learning-content-poc.md) (decision P2). 
 - **Inline text is the admin's TipTap JSON subset**: paragraphs, bold, and `mathInline` (LaTeX, with `\ce{}` from KaTeX `mhchem` for chemistry). The model writes a plain string with `**bold**` and `$…$`; the script converts it, as the PDF importer does for maths (its P5).
 - **Figures come from data, not the model** (P3). `pyq` holds question ids only; the renderer reads the question, its paper code and year from the bank. Unit and topic counts are computed. `answerKey` is computed from `pyq` and `practice`.
 - **Every block keeps the model's draft** in `original` once a person edits it, and a review mark (`ok | edited | wrong`), so POC 4 can count Q1 and Q2.
+- **Since D7 to D11 (2026-12-13):** no `practice` block (D10); a picture request is Commons only, an illustration is made on demand with a reviewer's description (D7); a diagram also carries `imagePrompt` and its AI image `asset` (D8), its facts kept in `caption` and `alt`; credits are listed at the end of the note (D11).
 - **Pictures are requests until POC 2 resolves them.** The model asks for a Commons subject or an illustration; the pictures script fills `asset`.
 
 ## Shape
@@ -47,7 +48,6 @@ type Block = { id: string; review?: { mark: 'ok' | 'edited' | 'wrong'; note?: st
   | { type: 'story'; title: Text; body: Text[]; figure?: { request: PictureRequest; asset?: Asset } }
   | { type: 'recent'; date: string; body: Text[]; sources: { title: string; url: string }[] }   // web search, sources required
   | { type: 'pyq'; heading: Text; questionIds: string[] }                      // bank ids only
-  | { type: 'practice'; questions: PracticeQuestion[] }                        // drafts, reviewed
 );
 
 type DiagramTemplate = 'comparisonCards' | 'processSteps' | 'scaleBar' | 'rankedBars' | 'freeSvg';
