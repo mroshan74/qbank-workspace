@@ -1,0 +1,158 @@
+# Learning content POC: can the engine write revision notes worth selling?
+
+**Status: POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. Next: POC 1, the first design.
+
+**Owner repos:**
+- This root repo: this file, its two companions in [learning-content-poc/](learning-content-poc/), and `CLAUDE.md`.
+- `qbank-api`: the POC scripts (`scripts/poc-notes/`), their output (`work/poc-notes/`, ignored), and a POC-only static route for the pictures (POC 2 and 3); decision 0092 (POC 6).
+- `qbank-admin`: the POC page `/poc/notes` (POC 3) and the PDF renders (POC 5).
+- `qbank-deploy`, `qbank-learner`, `qbank-writer`, `qbank-homepage`: nothing.
+
+> **One phase at a time.** Do the **one** POC phase asked for, tick its boxes, update the status header, report, and **stop**. Do not start the next phase unless told to. Tick a box only when the work is done **and** this file is updated in the same change. Commit only on the owner's yes. **Paid model and image calls run only on the owner's yes.** Nothing is pushed.
+>
+> **The POC is built on the branch `poc/learning-content` in every repo it touches, and that branch is never merged.** When the verdict is in, the branch is frozen at the tag `poc/learning-content-<date>` and a product roadmap is written on a go, porting from the tag what the POC proved (the pattern of the PDF import POC).
+
+## Context
+
+The owner (2026-12-12) wants to know whether **model-written, human-reviewed learning content** can be a core part of QFoundry:
+
+- **Revision notes** in the format of the "Quick Revision Notes: Chemistry" samples (Malayalam and English editions): a unit of topics, each with an *In simple words* box, a strip of coloured diagrams, *Key facts* and *Remember* bullets, comparison tables, *A true story* about a person or event with a picture, *Recent development*, previous-year questions with their paper codes, practice questions, and an answer key per unit.
+- **Concept notes**: the same format, scoped to one concept.
+- **Daily current affairs cards**: number, question, answer, two points, a picture (the format of the True Turn sample of 10 December 2026).
+
+Each piece is built from what the bank already knows (concepts, facts from accepted explanations, previous-year questions), is simple to read on a **phone**, **prints** well on A4, and exports as a **PDF a GPT can read on upload**. The samples fail that last test: their Malayalam text layer extracts garbled ("പ ോല ും"), and the publisher's address repeats inside the text on every page.
+
+The POC answers the question with figures, cheaply, before anything is built for production.
+
+## Decisions taken up front
+
+The owner, 2026-12-12. Do not reopen these without the owner.
+
+| # | Decision |
+|---|---|
+| P1 | **Scope.** Six Chemistry topics from the sample's syllabus, sampled by how well the bank covers them (the owner, 2026-12-12), so accuracy can be compared between well-covered and thin areas: **well covered** gas laws, pH, alloys; **middle** allotropy; **least covered** aqua regia, salts. The sample shows the expected outcome (format, depth, tone), not a replica to copy. Two concept notes (iron, Ernest Rutherford). The eight current affairs cards of 10 December 2026, drafted from pasted text. |
+| P2 | **One structured document.** A note is `note-blocks` JSON (units, topics, blocks), Malayalam and English in every text field, returned by the model through structured output. Draft schema: [learning-content-poc/note-blocks-v0.md](learning-content-poc/note-blocks-v0.md). |
+| P3 | **Figures from data.** Counts, previous-year questions, paper codes and years are read from the bank. The model writes prose only and never quotes a question or states a count. |
+| P4 | **Diagrams as templates by default.** Four React and SVG templates (comparison cards, process steps, scale bar, ranked bars), filled by JSON, labels as real text. AI images are tested against them on three diagrams (Q10). |
+| P5 | **Pictures.** Commons (via Wikidata) for real people, places and events, shown by their Commons URL with the credit, local POC only. AI illustrations (gpt-image, the current model, two quality levels) for symbolic pictures only, one style prompt per topic, never a real person or real event (checked against the topic's named people), always labelled **Illustration** (IT Rules on synthetic content, 2026). Files under `qbank-api/work/poc-notes/images/`. |
+| P6 | **A first design in the POC, refinement later.** One artboard on the design canvas in the Crucible identity (the samples are other publishers' branded work and only show the format), one approval round. |
+| P7 | **PDFs on the owner's PC**: Chromium (Playwright, already in the admin) and `@react-pdf` (already in both apps), measured against each other. |
+| P8 | **Throwaway code.** POC scripts in `qbank-api/scripts/poc-notes/`, output in `qbank-api/work/poc-notes/` (ignored), one POC page `/poc/notes` in the admin (superadmin only). Nothing joins a production module. |
+| P9 | **Deferred to the product track: upload and storage only** (the DNS move to Cloudflare, R2, staff image upload). Delivery (learner app, Telegram, consumer routes) is a separate roadmap. |
+
+## Go bars (proposed; the owner confirms or changes them in POC 0)
+
+| # | Question | Measured by | Proposed go bar |
+|---|---|---|---|
+| Q1 | Is the content good? | The owner rates each topic against the outcome the Vocabspedia sample shows (format, depth, tone; not a replica); each block marked OK, Edited or Wrong; figures reported separately for well-covered and least-covered topics | As good as that outcome on 5 of 6 topics; ≥ 90% of blocks OK or lightly edited; **no wrong fact left after review** |
+| Q2 | Is it right? | Facts checked in review; counts and questions compared with the bank | Zero wrong counts or questions; factual errors per topic counted |
+| Q3 | Does the bank have the material? | Concepts, accepted facts and previous-year questions per topic | Enough for the well-covered topics without padding; what a thin topic does to accuracy recorded (measured below) |
+| Q4 | Can a person review it fast? | Minutes per topic in the POC editor | ≤ 10 minutes a topic |
+| Q5 | What does the text cost? | Tokens and web search per topic, note and card | ≤ ₹10 a topic (about $0.12) |
+| Q6 | Phone, print and design? | A phone check; a black-and-white A4 print; the owner's view of the first design | Reads cleanly on both; the design is worth refining rather than restarting |
+| Q7 | Can a GPT read the PDF? | Text extraction (pdf.js, pdftotext) against the source; a GPT upload with the 10 questions per topic in [learning-content-poc/gpt-test-questions.md](learning-content-poc/gpt-test-questions.md) | ≥ 99% of Malayalam characters extract correctly on at least one engine; 10 of 10 answered where the note holds the answer |
+| Q8 | Are real pictures findable? | Commons lookups for each person, place and event | A licensed, relevant picture for ≥ 80% of story blocks |
+| Q9 | Are AI illustrations usable, and at what price? | Each picture marked Use, Regenerate or Reject; cost per picture and per topic; two quality levels | ≥ 70% usable on the first or second try; ≤ ₹5 a picture |
+| Q10 | Templates or AI for diagrams? | Three diagrams made both ways, compared for clarity, label accuracy and Malayalam text | A recorded verdict on which carries diagrams |
+
+## POC 0 findings: bank coverage (Q3)
+
+Counted read-only on the local stack's database (`qbank`, bundle v2) on 2026-12-12. Previous-year questions are `source.type: exam_paper` with no `origin`, all in the System organization.
+
+**Chemistry (`S6T2`) holds 456 previous-year questions, 2021 to 2025**, 85 to 95% of them with concepts and an explanation:
+
+| Subtopic | Questions | With concepts | With explanation |
+|---|---|---|---|
+| S6T2ST11 Atomic structure, isotopes, electronic configuration | 68 | 47 | 62 |
+| S6T2ST1 Periodic table and elements | 62 | 52 | 59 |
+| S6T2ST2 Acids and bases | 60 | 48 | 56 |
+| S6T2ST10 Everyday chemistry | 48 | 45 | 44 |
+| S6T2ST13 Ores, minerals, metallurgy | 48 | 44 | 46 |
+| S6T2ST15 Mole concept, gas laws, physical chemistry | 40 | 37 | 39 |
+| S6T2ST4 Metals | 32 | 29 | 32 |
+| S6T2ST9 Water, air and gases | 19 | 15 | 18 |
+| S6T2ST6 Carbon and its compounds | 17 | 15 | 17 |
+| S6T2ST14 Solutions, mixtures, separation | 15 | 14 | 14 |
+| S6T2ST7 Chemical reactions | 15 | 13 | 14 |
+| S6T2ST12 Chemical bonding | 12 | 8 | 10 |
+| S6T2ST5 Non-metals | 11 | 11 | 10 |
+| S6T2ST3 Salts | 6 | 6 | 6 |
+| others | 3 | 1 | 2 |
+
+**The six POC topics**, by keyword across every subject (Malayalam and English; the counts include some noise, POC 2 gathers by concept and subtopic instead):
+
+| Topic | Questions | With explanation | With concepts | Years | Main subtopic |
+|---|---|---|---|---|---|
+| Aqua regia | **2** | 2 | 1 | 2022, 2024 | S6T2ST2 (concept `aqua-regia`, 5 questions) |
+| Gas laws | 31 | 28 | 29 | 2021 to 2025 | S6T2ST15 (12) |
+| pH | 34 | 28 | 17 | 2021 to 2026 | S6T2ST2 (23) |
+| Allotropy | 17 | 14 | 14 | 2021 to 2024 | S6T2ST6 (8) |
+| Alloys | 34 | 32 | 30 | 2021 to 2024 | S6T2ST4 (8), the rest across subjects |
+| Salts | 6 | 6 | 6 | 2022 to 2024 | S6T2ST3 (by subtopic; the least-covered Chemistry subtopic with a sample section) |
+
+**Concept notes:** `iron` (36 questions, 20 in Chemistry, **confirmed**) and `ernest-rutherford` (15 questions, a person, which tests the Commons picture path).
+
+**What this tells the POC:**
+- The bank is rich for gas laws, pH and alloys, middling for allotropy, and **thin for aqua regia (2 questions) and salts (6)**. The two thin topics are kept on purpose: they show how accurate a note is when it leans on facts and the model rather than on many questions. A thin topic is itself a finding for Q3.
+- **The bank has only 100 questions from 2026**, so a note's previous-year block draws on 2021 to 2025, not the sample's 2026 papers. The sample's *2026 questions* heading becomes *Asked in PSC exams* with the years shown.
+- **Almost every concept is unreviewed** (34 of 23,505 confirmed). The POC uses them as they are and counts what review has to fix; a product track would review a topic's concepts before a note is drafted.
+- Accepted explanations are plentiful (12,947), so *Key facts* can be grounded in reviewed facts.
+
+## Test set
+
+- **Topics:** the six above, gathered by subtopic and concept in POC 2, grouped well covered (gas laws, pH, alloys), middle (allotropy) and least covered (aqua regia, salts).
+- **Concept notes:** `iron`, `ernest-rutherford`.
+- **Current affairs:** the eight cards of 10 December 2026, from the pasted text of the owner's sample.
+- **GPT test:** 10 questions per topic, asked of each PDF in each language: [learning-content-poc/gpt-test-questions.md](learning-content-poc/gpt-test-questions.md).
+- **Q10 diagrams**, each made as an SVG template and as an AI image:
+  1. Aqua regia dissolving gold, in two steps (process steps).
+  2. The pH scale from 0 to 14 with everyday markers (scale bar).
+  3. The reactivity series with hydrogen's place (ranked bars).
+
+## POC phases
+
+### POC 0: brief and bars
+- [x] This file, the draft schema ([note-blocks-v0.md](learning-content-poc/note-blocks-v0.md)), the test set with bank coverage (counted above), the GPT test questions ([gpt-test-questions.md](learning-content-poc/gpt-test-questions.md)) and the three Q10 diagrams. The branches cut. (2026-12-12)
+- [x] The owner confirmed the go bars (Q1 to Q10), the sample read as the expected outcome rather than a replica, and the topics widened to well-covered, middle and least-covered areas, salts added (2026-12-12).
+- **Exit:** the brief is approved. **Done 2026-12-12.**
+
+### POC 1: first design (one round)
+- [ ] An artboard on the design canvas: a topic page in Phone and A4, in Malayalam and English; every block kind; the four diagram templates; a figure with its credit and one with the Illustration label; the current affairs card; the editor beside its preview. Two options where there is a real choice, with a recommendation.
+- **Exit:** the owner picks or approves; refinement noted for the product track.
+
+### POC 2: drafting and pictures (paid, on the owner's yes)
+- [ ] `scripts/poc-notes/gather.ts`: each topic's concepts, knowledge nodes, accepted facts and previous-year questions with paper codes, from the stack's database into an input file.
+- [ ] `scripts/poc-notes/draft.ts`: one structured-output call per topic, `note-blocks` in Malayalam and English with picture requests; `recent` with web search; the prompt versioned; cost logged. Also the two concept notes and the eight cards.
+- [ ] `scripts/poc-notes/pictures.ts`: Commons suggestions for people, places and events; gpt-image illustrations at two quality levels with the style prompt, the real-person check and the label; the three Q10 diagrams as AI images; cost per picture logged.
+- **Exit:** drafts and pictures in `work/poc-notes/`, with cost and time per item (Q5, Q9) recorded here.
+
+### POC 3: viewer and editor (`qbank-admin`), built to the POC 1 design
+- [ ] `/poc/notes`: a preview (Phone | A4 | Malayalam | English, with the diagram templates, KaTeX `mhchem`, Commons pictures with credits and illustrations with their label) beside a block-card editor (a form per block, Revert to draft, OK / Edited / Wrong per block; Use / Regenerate / Reject per picture, Regenerate on the owner's yes through the script). Saves the reviewed JSON.
+- **Exit:** every POC item opens, previews and can be reviewed.
+
+### POC 4: review (the owner)
+- [ ] The owner reviews the six topics, two concept notes and eight cards. The page records block marks, edits, picture marks and minutes per topic (Q1, Q2, Q4, Q8, Q9); the owner compares the three diagrams (Q10).
+- **Exit:** the figures recorded here.
+
+### POC 5: PDFs, phone and print
+- [ ] The reviewed topics rendered to PDF in Malayalam and English with Chromium and with `@react-pdf`; extraction against the source and the GPT upload test (Q7); file size and render time.
+- [ ] A phone check and a black-and-white A4 print; the owner's view of the design in use (Q6).
+- **Exit:** the figures recorded here per engine.
+
+### POC 6: verdict
+- [ ] Decision `qbank-api/doc/decisions/0092-learning-content.md`: the figures for Q1 to Q10 and **go or no-go**; on a go, the product track's shape (upload and storage, design refinement, the real editor, publishing, the PDF service, delivery as separate roadmaps) and what the POC got wrong.
+- [ ] The branches frozen at the tag `poc/learning-content-<date>`.
+- **Exit:** the owner accepts the verdict.
+
+## Verification
+
+The local stack's database (bundle v2); the POC scripts against it, paid calls only on the owner's yes with their cost read back from the logs; the POC page walked as the superadmin; PDFs checked by extraction (pdf.js, `pdftotext`), a GPT upload with the fixed questions, a phone and a real A4 print; AI pictures checked by the owner's marks and the real-person check's log.
+
+## Risks and non-goals
+
+- **Thin coverage** (aqua regia): measured, not hidden.
+- **The model invents facts**: counts and questions come from data, `recent` needs sources, review measures what remains.
+- **AI pictures go wrong**: one style prompt per topic; no text inside AI pictures (text stays in the page); the real-person check.
+- **Malayalam extraction**: measured on two engines; if both fail, recorded, and a text edition proposed.
+- **POC code mistaken for product**: its own branch, frozen, never merged.
+- **Non-goals:** upload and storage (DNS, R2, staff upload); design refinement rounds; the production editor; the learner app, Telegram and consumer routes; permissions and flags beyond superadmin only; a publishing workflow; institutes' own content.
