@@ -1,6 +1,6 @@
 # Learning content POC: can the engine write revision notes worth selling?
 
-**Status: POC 2b (the owner's changes D7 to D11) done 2026-12-13, uncommitted: the nine items redrafted on `notes-v3` and `ca-v2` with an AI diagram a note, $1.41; POC 2 and 2b together $3.01. Next: POC 3, the note editor. Earlier, POC 2 (drafting and pictures) done 2026-12-13: 9 drafts and 25 pictures for $1.60. Earlier, POC 1 (the first design) complete 2026-12-13: the owner took the recommended picks, moved every page's header to English, dropped the footer note, and left the current affairs presentation for later (swipe cards). The artboard: https://claude.ai/artifact/6XxPobPzd3W88gw1erUBjc. Earlier, POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. 
+**Status: POC 3 (the note editor) done and committed 2026-12-13, with the owner's rounds D12 to D17: `/poc/notes` in `qbank-admin`, every item opening in a Word-style page editor over a local POC server, walked 15 of 15. Next: POC 4, the owner's review. Earlier, POC 2b (the owner's changes D7 to D11) done and committed 2026-12-13: the nine items redrafted on `notes-v3` and `ca-v2` with an AI diagram a note, $1.41; POC 2 and 2b together $3.01. Earlier, POC 2 (drafting and pictures) done 2026-12-13: 9 drafts and 25 pictures for $1.60. Earlier, POC 1 (the first design) complete 2026-12-13: the owner took the recommended picks, moved every page's header to English, dropped the footer note, and left the current affairs presentation for later (swipe cards). The artboard: https://claude.ai/artifact/6XxPobPzd3W88gw1erUBjc. Earlier, POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. 
 
 **Owner repos:**
 - This root repo: this file, its two companions in [learning-content-poc/](learning-content-poc/), and `CLAUDE.md`.
@@ -179,8 +179,61 @@ Counted read-only on the local stack's database (`qbank`, bundle v2) on 2026-12-
 - [x] The design canvas brought in line: no practice block, credits at the end (a marker on the picture, Picture credits on the last page), Make illustration with a description and Regenerate, the AI pH diagram on the phone and A4 pages, the templates described as the fallback. (2026-12-13)
 
 ### POC 3: the note editor (`qbank-admin`), built to the POC 1 design (D5)
-- [ ] `/poc/notes/:item`: a full-screen page editor in the question paper editor's shape, reusing its pieces where they fit (`pages/question-paper-editor/word-theme.css`, the ribbon's `RibbonGroup`, `sections/LayersPanel.jsx` and `components/TreeRow.jsx`, the `components/inspectors/` shell, `sections/StatusBar.jsx`, `components/InlineText.jsx`, with TipTap inline for bold and `mathInline`). The canvas draws the note on A4 pages (the diagram templates, KaTeX `mhchem`, Commons pictures with credits, illustrations with their label), editable in place; bank blocks locked. View: A4 | Phone, Malayalam | English. Properties: OK / Edited / Wrong (Edited set on the first keystroke), the model's draft with its changes, Revert to draft, the prompt used; per picture Use / Another / Reject (a new AI picture only on the owner's yes, through the script). The status bar keeps the review time and the tally. Saves the reviewed JSON. A thin twin of the paper editor for the POC, not a fork of it: nothing in `question-paper-editor/` changes.
-- **Exit:** every POC item opens, previews and can be reviewed.
+- [x] `/poc/notes/:item`: a full-screen page editor in the question paper editor's shape, reusing its pieces where they fit (`pages/question-paper-editor/word-theme.css`, the ribbon's `RibbonGroup`, `sections/LayersPanel.jsx` and `components/TreeRow.jsx`, the `components/inspectors/` shell, `sections/StatusBar.jsx`, `components/InlineText.jsx`, with TipTap inline for bold and `mathInline`). The canvas draws the note on A4 pages (the diagram templates, KaTeX `mhchem`, Commons pictures with credits, illustrations with their label), editable in place; bank blocks locked. View: A4 | Phone, Malayalam | English. Properties: OK / Edited / Wrong (Edited set on the first keystroke), the model's draft with its changes, Revert to draft, the prompt used; per picture Use / Another / Reject (a new AI picture only on the owner's yes, through the script). The status bar keeps the review time and the tally. Saves the reviewed JSON. A thin twin of the paper editor for the POC, not a fork of it: nothing in `question-paper-editor/` changes. (2026-12-13)
+  - **Built:** `qbank-admin/src/pages/poc-notes/`: the list at `/poc/notes` and the editor at `/poc/notes/:item`, superadmin only, outside the app's layout like the paper editor, in its Word look (`useWordTheme`). The editor has:
+    - a title bar
+    - a ribbon: File (Save), Review (OK, Edited, Wrong, Revert), Insert (Illustration), View (A4, Phone)
+    - Layers, with a dot a mark
+    - the page in the middle
+    - Properties: the block's source, the review mark, what changed against the model's draft, Revert to draft, the words the bank never uses, Use or Reject for a Commons picture or AI diagram, the prompt and model
+    - a status bar with the tally and the review clock
+
+    Text is typed in place (`contentEditable`, bold kept as `**`); a field's first real change marks its block Edited; the bank's questions are locked; unseen words (D9) are underlined on the page; credits are numbered at the end (D11). It reads and saves through a local POC server, `qbank-api/scripts/poc-notes/serve.mjs` on port 5099: the drafts, the bank questions, the pictures, `work/poc-notes/reviewed/<id>.json`, and `POST /items/:id/illustrate`, which runs `pictures.mjs --illustrate`. The dev server runs on 5199 (`VITE_BACKEND_URL=" "`), with a POC-only `/api` proxy (`POC_STACK_PROXY`) for sign-in.
+  - **Differs from the plan, on purpose:**
+    - The page draws the AI diagrams (D8), so the SVG templates appear only as a data fallback, and KaTeX `mhchem` was not needed (the drafts write formulas in Unicode, H₂SO₄).
+    - Plain `contentEditable` replaces TipTap, as the notes carry only bold.
+    - A picture gets Use or Reject. A new picture comes from Insert › Illustration with a description (D7), not from Another.
+    - Make English and Export PDF are on the ribbon but greyed until POC 5 (D6).
+  - **Checked:** a Playwright walk as the superadmin, 15 of 15:
+    - the list shows all nine items, and each opens
+    - pictures load
+    - typing marks the block Edited and shows the change; Revert puts the draft back
+    - Save writes the review
+    - the Phone view and the eight cards
+    - no page errors
+
+    Illustrate was checked without spending: a description naming Robert Boyle is refused by the real-person check before any call. The walk's test review was removed, so POC 4 starts clean.
+  - **The owner's notes on the built page (2026-12-13), done the same day:**
+    - **D12 One Malayalam font throughout.** Manjari everywhere, the bank's previous-year questions included (they were in Mandaram, which D1 had kept for them). Every Latin-first font stack falls back to Manjari, so no Malayalam reaches the system font.
+    - **D13 Pictures at a good size, never squeezed.** An AI diagram is drawn on a square canvas, often with wide empty bands. The POC server now cuts that white border when serving it (`/images/<file>?trim=1`, `@napi-rs/canvas`; the file on disk is unchanged), and the page shows the drawing at full column width, up to 560 px high on A4 and 420 on a phone. The pH scale went from 1024×1024 to 1024×561 and now fills A4's 682 px column. Commons pictures keep their own shape (no crop): up to 200 by 260 beside the text on A4, above it on a phone. On a card the picture sits beside the whole card on A4. An on-demand illustration shows up to 360 px wide.
+    - **D14 Two-column lists line up.** Remember and the glossary are one grid each, so every row's left and right edges align. The left column is as wide as its longest entry, up to 30% of the page (40% on a phone).
+    - Re-walked 15 of 15; every picture's shown size checked against its own ratio.
+  - **The owner's second round (2026-12-13), done the same day:**
+    - **D16 A larger Malayalam face and one type scale.** Manjari's Malayalam letters as their own face, `PocMl`, sized up 120% and limited to Malayalam (the way the admin's App-Malayalam face enlarges Mandaram); Latin text in Inter. One scale for every note (`note-editor/helpers/typeScale.js`): title 34, block heading 23, sub-heading 19, body 17, small 15.5, caption 13 on A4 (28, 20, 17.5, 16.5, 15, 12.5 on a phone). Every block opens with a heading at the same level; the story keeps a small kicker above its title. Measured: every block heading computes to 23px bold.
+    - **D15 Several pictures a note, placed like an encyclopedia or a playbook.**
+      - **The plan.** `scripts/poc-notes/plan-pictures.mjs` (prompt `pictures-v1`, GPT-6.1 Terra at low effort, no web search) plans 4 to 6 extra pictures a note from its text, without changing it. Each picture is a Commons photo by its exact English Wikipedia title (a scientist, a place, an apparatus, a substance, an everyday object), or at most two extra AI diagrams, never a subject already pictured, at most two a block, none in the previous-year questions.
+      - **The pictures.** The Commons and image helpers moved to `scripts/poc-notes/picture-sources.mjs`, shared with `pictures.mjs`. A Commons fetch now takes only an image and tries once more after a pause, since one burst came back as an HTML error page.
+      - **The layout.** The page varies it block by block (`note-editor/helpers/pictureLayout.js`, `components/Figures.jsx`): one photo beside flowing text, floated and alternating sides on A4 (on the right beside a list); one photo under a list or table with its caption beside it; two or more as a strip at one height; an extra diagram full width under its block. Each picture has Use or Reject in Properties, and credits are numbered in reading order.
+      - **Cost:** $0.26 for the eight notes (planning $0.03, five diagrams $0.22). It found 29 Commons photos and 5 diagrams. Six subjects had no usable picture (pH meter, Nichrome, Alnico and Iodised salt have none on Wikidata or the article; Niobium and GSLV are not under an allowed licence).
+      - **For the review:** on salts, the copper sulfate photo is the white anhydrous powder while its caption speaks of the blue crystals with their water. A caption and picture that disagree is a check the reviewer makes.
+    - Fixed while checking: Remember and the glossary had lost their grid (the body style's `display: block` overrode it), and Key facts had lost its bullets.
+    - Re-walked 15 of 15. On gas laws, salts and the Rutherford concept note, every picture is shown at its own shape in A4 and on a phone, and both weights of the face load.
+  - **The owner's third round (2026-12-13), done the same day:**
+    - **D17 A picture only for what the text names, so the learner recalls the fact by the picture; never one for its own sake.**
+      - **The plan, `pictures-v2`.** No quota; none is a fine answer; at most five a note. A picture must show a thing the block's text names and states a fact about. The model quotes the words that name it (`anchor_ml`), and the code drops any picture whose words are not in that block's text. `pictures-v1` and its plan are kept for the record (`extrasEarlier`).
+      - **The page.** Those words are softly underlined in lilac, tying the mention to its picture, and Properties shows them for each picture.
+      - **A look at every photo.** A Wikipedia article's lead picture is not always the thing the text names: the copper sulfate article shows the white anhydrous powder, while the text speaks of the blue crystals. So the model now looks at each fetched photo (low detail) and keeps it only if it shows what its caption says; `plan-pictures.mjs --check` re-checks a plan already made.
+        - The check's first wording was too strict: it rejected the LPG cylinders because the liquid inside cannot be seen. It now judges only the thing and its visible form.
+        - The laterite photo failed the first wording and passed the second, so a borderline picture is still the reviewer's call.
+      - **Result:** pictures went from 34 extra under `pictures-v1` to 9 shown:
+        - 5 Commons photos: aqua regia dissolving gold, a blast furnace, laterite, hematite ore, LPG cylinders
+        - 4 diagrams: pH (litmus), gas laws (ideal against real gas), allotropy (carbon nanobuds), Rutherford (the nuclear model)
+        - copper sulfate dropped by the look, and Alnico and Nichrome with no picture on Wikidata
+      - Alloys and salts get no extra picture, which the rule allows.
+      - **Cost:** $0.22 (planning $0.03, four diagrams $0.18, the looks $0.01).
+    - **Malayalam 10% smaller to compare:** the face's size went from 120% to 108%. The type scale is unchanged.
+    - Re-walked 15 of 15; all eight notes checked in A4 and on a phone, every picture at its own shape.
+- **Exit:** every POC item opens, previews and can be reviewed. **Met.**
 
 ### POC 4: review (the owner)
 - [ ] The owner reviews the six topics, two concept notes and eight cards. The page records block marks, edits, picture marks and minutes per topic (Q1, Q2, Q4, Q8, Q9); the owner compares the three diagrams (Q10).
