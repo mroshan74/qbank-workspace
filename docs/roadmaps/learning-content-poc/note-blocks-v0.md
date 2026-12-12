@@ -4,7 +4,7 @@ Part of [../learning-content-poc.md](../learning-content-poc.md) (decision P2). 
 
 ## Rules
 
-- **Two languages in every text field.** `Text = { ml: Rich, en: Rich }`. One note gives both editions; the renderer picks one.
+- **Malayalam first, English on demand** (D6). `Text = { ml: Rich, en?: Rich }`. The model drafts `ml` only; `en` is filled by a separate translate step when someone asks for the English edition, over the reviewed Malayalam, so figures, questions and pictures carry over unchanged. The renderer shows the edition asked for; an empty `en` offers Make English.
 - **Inline text is the admin's TipTap JSON subset**: paragraphs, bold, and `mathInline` (LaTeX, with `\ce{}` from KaTeX `mhchem` for chemistry). The model writes a plain string with `**bold**` and `$…$`; the script converts it, as the PDF importer does for maths (its P5).
 - **Figures come from data, not the model** (P3). `pyq` holds question ids only; the renderer reads the question, its paper code and year from the bank. Unit and topic counts are computed. `answerKey` is computed from `pyq` and `practice`.
 - **Every block keeps the model's draft** in `original` once a person edits it, and a review mark (`ok | edited | wrong`), so POC 4 can count Q1 and Q2.
@@ -79,7 +79,7 @@ type CaCard = {
 
 type GlossaryBlock = { items: { word: Text; meaning: Text }[] };
 type AnswerKeyBlock = { entries: { number: number; letter: 'A' | 'B' | 'C' | 'D' }[] };
-type Text = { ml: string; en: string };
+type Text = { ml: string; en?: string };   // en made on demand (D6)
 ```
 
 ## Mapped from the sample
