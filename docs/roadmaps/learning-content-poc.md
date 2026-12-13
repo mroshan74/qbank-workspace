@@ -1,6 +1,6 @@
 # Learning content POC: can the engine write revision notes worth selling?
 
-**Status: POC 3 (the note editor) done and committed 2026-12-13, with the owner's rounds D12 to D17: `/poc/notes` in `qbank-admin`, every item opening in a Word-style page editor over a local POC server, walked 15 of 15. Next: POC 4, the owner's review. Earlier, POC 2b (the owner's changes D7 to D11) done and committed 2026-12-13: the nine items redrafted on `notes-v3` and `ca-v2` with an AI diagram a note, $1.41; POC 2 and 2b together $3.01. Earlier, POC 2 (drafting and pictures) done 2026-12-13: 9 drafts and 25 pictures for $1.60. Earlier, POC 1 (the first design) complete 2026-12-13: the owner took the recommended picks, moved every page's header to English, dropped the footer note, and left the current affairs presentation for later (swipe cards). The artboard: https://claude.ai/artifact/6XxPobPzd3W88gw1erUBjc. Earlier, POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. 
+**Status: POC 5 (PDFs, phone and print) started 2026-12-13. Earlier, POC 4 (the owner's review) committed 2026-12-13: the editor records reasons, a verdict and a focused clock; the owner's first pass on 2026-12-13 (7 of 8 notes as good as the sample, 64 of 64 blocks OK) and their notes taken as D18 to D20 (everyday Malayalam with words to check, a labelled number under every picture, a closing block only when it ties to a fact in the note); the second look at the seven new closing blocks and the words to check is left open. Earlier, POC 3 (the note editor) done and committed 2026-12-13, with the owner's rounds D12 to D17: `/poc/notes` in `qbank-admin`, every item opening in a Word-style page editor over a local POC server, walked 15 of 15. Next: POC 4, the owner's review. Earlier, POC 2b (the owner's changes D7 to D11) done and committed 2026-12-13: the nine items redrafted on `notes-v3` and `ca-v2` with an AI diagram a note, $1.41; POC 2 and 2b together $3.01. Earlier, POC 2 (drafting and pictures) done 2026-12-13: 9 drafts and 25 pictures for $1.60. Earlier, POC 1 (the first design) complete 2026-12-13: the owner took the recommended picks, moved every page's header to English, dropped the footer note, and left the current affairs presentation for later (swipe cards). The artboard: https://claude.ai/artifact/6XxPobPzd3W88gw1erUBjc. Earlier, POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. 
 
 **Owner repos:**
 - This root repo: this file, its two companions in [learning-content-poc/](learning-content-poc/), and `CLAUDE.md`.
@@ -236,7 +236,63 @@ Counted read-only on the local stack's database (`qbank`, bundle v2) on 2026-12-
 - **Exit:** every POC item opens, previews and can be reviewed. **Met.**
 
 ### POC 4: review (the owner)
-- [ ] The owner reviews the six topics, two concept notes and eight cards. The page records block marks, edits, picture marks and minutes per topic (Q1, Q2, Q4, Q8, Q9); the owner compares the three diagrams (Q10).
+- [x] The editor records what the bars need (2026-12-13, committed):
+  - block marks, edits, picture marks and minutes, as in POC 3
+  - **why** an Edited or Wrong block needed it: a fact, the Malayalam wording, too long or unclear, the picture, or other. A fact counts against Q2; the rest is a light edit for Q1.
+  - **the note's verdict** against the sample's outcome (As good or better, or Not as good, with a line on why), from "This note overall" at the top of Layers (Q1)
+  - **the review clock** counts only while the editor is in front and focused (Q4)
+  - the list shows each item's minutes, marks and verdict
+  - `qbank-api/scripts/poc-notes/review-figures.mjs` (free, reads files only) turns the saved reviews into `work/poc-notes/review-figures.md`: a row an item, and Q1, Q2, Q4, Q8 and Q9 against their bars, with well-covered, middle and least-covered topics apart
+  - Walked 8 of 8 (a reason, a verdict, Save, reopen, the list, the figures read back) and the POC 3 walk 15 of 15; the test reviews removed.
+- [x] The owner reviews the six topics, two concept notes and eight cards (the notes in a first pass on 2026-12-13, the cards opened but not marked; below):
+  1. Start the editor: from the `qbank-api` worktree, `node --env-file=<qbank-api .env> scripts/poc-notes/serve.mjs`; from the `qbank-admin` worktree, `POC_STACK_PROXY=<an API with the stack's accounts> VITE_BACKEND_URL=" " pnpm exec vite --port 5199`.
+  2. Open http://localhost:5199/poc/notes as the superadmin.
+  3. For every block: read it, type to fix it, mark it OK, Edited or Wrong, and say what needed it. For every picture: Use or Reject. Then give the note's verdict and Save.
+  4. Then `node scripts/poc-notes/review-figures.mjs`, and the figures go here.
+- [x] **The owner's first pass (2026-12-13).** All nine items were saved, and `review-figures.mjs` read them (kept as `work/poc-notes/review-figures.round1.md`):
+
+  | Bar | Figure |
+  |---|---|
+  | Q1 | 7 of 8 notes as good as the sample's outcome or better (gas laws left without a verdict). Every note block marked OK, 64 of 64, none edited. The 8 cards were opened but not marked. |
+  | Q2 | No block marked Wrong or changed for a fact. |
+  | Q4 | 0.4 to 1.1 minutes a note, 0.8 on average. The save times agree, so this was a fast first pass, not a measure of a close review. |
+  | Q8 | 8 of 8 stories keep their Commons picture. |
+  | Q9 | 12 of 12 AI pictures kept; no illustration made on demand. |
+
+  The owner's notes are the findings that matter. They were taken as D18 to D20 the same day (committed):
+  - **D18 "Words learners know" means words that exist in the Malayalam people speak and read, not the bank's vocabulary.** Nothing invented or imagined, and no filler. The rule is now one text (`scripts/poc-notes/rules.mjs`, `WORDS_RULE`).
+    - The bank-based flag (D9's unseen words) is retired from the page. In its place, `scripts/poc-notes/revise.mjs` (`revise-v1`) asks GPT-6.1 Terra to list the words in each note that are invented, unnatural or filler, with an everyday suggestion. The code keeps only words that are really in the note (`work/poc-notes/checks/<id>.json`).
+    - The editor underlines them and shows "Words to check" with the reason and the suggestion. The text is left for the reviewer to change.
+    - It found 6 across the nine items, against 5 to 13 a note from the bank check:
+      - a filler sentence in allotropy about what "the question bank gives"
+      - "ഉപദേശീയ" wrongly joined in a card for Deputy National Security Adviser
+      - two unnatural words in allotropy
+      - a filler in a card that repeats its question
+      - the salts analogy, which is debatable since an analogy is the point of that block
+  - **D19 Under every picture, its number and what it is ("ചിത്രം 3 · ബ്ലാസ്റ്റ് ഫർണസ്").** The Commons credit is listed once, at the end. `scripts/poc-notes/label-pictures.mjs` (`labels-v1`) looks at each photo (low detail) and reads each diagram's prompt, writing a label of two to six words that names what the picture itself is (a person, an object, a substance, a place, a process). 30 pictures were labelled for $0.01, for example റോബർട്ട് ബോയിൽ, ഡൽഹിയിലെ ഇരുമ്പുതൂൺ, pH സ്കെയിൽ, പവൻ കപൂർ.
+    - Every picture, photo or diagram, is numbered in reading order. Picture credits lists only the Commons photos, by the same numbers.
+    - An extra diagram shows its label alone, since its caption repeated it.
+  - **D20 The closing block only when it helps the learner hold on to a fact in the note.** It is either a recent development or a related fact (`RELATED_RULE`).
+    - **What made the old one:** `notes-v2`/`v3` told the model to make one web search for a development of the last two years tied to the topic, and to include it if a source confirmed it. Nothing asked that it tie to a fact the learner is studying, so every note had one, mostly filler. Examples: a GSLV launch under gas laws, a shipwreck study under pH, a Chandigarh press release on iodised salt.
+    - **The revision** (same call as D18, web search on the allowed sites) keeps the block, replaces it with a related fact, or leaves it out. Either way it quotes the words in the note it ties to (`links_to_ml`), and the code checks that they are there.
+    - **Result:**
+      - 7 replaced by a related fact under the heading ഇതുകൂടി അറിയാം:
+        - pH: acid rain lowering a river's pH
+        - salts: blue vitriol turning white when heated
+        - gas laws: CO₂ needing over 5.1 atm to stay liquid
+        - aqua regia: gold assay in rock samples
+        - allotropy: graphite as a lubricant
+        - iron: the Delhi pillar's protective layer
+        - Rutherford: why alpha particles turn away from gold nuclei
+      - 1 kept as സമീപകാല വികാസം (alloys: an IIT Jodhpur alloy whose oxide layer resists oxidation, tied to stainless steel's chromium oxide layer)
+      - none left out
+    - **Kept for the reviewer:** a dry run of gas laws kept the GSLV item, tied to liquefaction by cooling; the real run replaced it. The decision is not stable on a borderline item, and the reviewer has the last word.
+    - The revised block is written into the reviewed note (each kept first as `reviewed/<id>.r1.json`), its mark cleared so it goes back to the reviewer. A block left out stays in place as `omitted`, so every key keeps its index.
+  - **Found on the page:** the image model drew the new litmus diagram's labels in English despite the prompt. That is a picture for the reviewer to reject.
+  - **Cost of D18 to D20:** $0.33 for the revision (web searches included) and $0.01 for the labels.
+  - **Checked:** the POC 3 walk 15 of 15 and the POC 4 walk 8 of 8, run with the owner's reviews set aside and put back byte for byte.
+- [ ] The owner's second look: the seven new closing blocks and the words to check. Left open: the owner moved on to POC 5 on 2026-12-13, and the editor keeps it ready.
+- **Q10 (templates or AI for diagrams)** was answered at POC 2b by the owner's D8 (AI diagrams carry them, labels checked in review); the review's picture marks on the AI diagrams are its evidence. A side-by-side of templates is not planned unless the owner asks for it.
 - **Exit:** the figures recorded here.
 
 ### POC 5: PDFs, phone and print
