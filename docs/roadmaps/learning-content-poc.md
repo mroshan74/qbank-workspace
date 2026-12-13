@@ -1,6 +1,6 @@
 # Learning content POC: can the engine write revision notes worth selling?
 
-**Status: POC 5 (PDFs, phone and print) started 2026-12-13. Earlier, POC 4 (the owner's review) committed 2026-12-13: the editor records reasons, a verdict and a focused clock; the owner's first pass on 2026-12-13 (7 of 8 notes as good as the sample, 64 of 64 blocks OK) and their notes taken as D18 to D20 (everyday Malayalam with words to check, a labelled number under every picture, a closing block only when it ties to a fact in the note); the second look at the seven new closing blocks and the words to check is left open. Earlier, POC 3 (the note editor) done and committed 2026-12-13, with the owner's rounds D12 to D17: `/poc/notes` in `qbank-admin`, every item opening in a Word-style page editor over a local POC server, walked 15 of 15. Next: POC 4, the owner's review. Earlier, POC 2b (the owner's changes D7 to D11) done and committed 2026-12-13: the nine items redrafted on `notes-v3` and `ca-v2` with an AI diagram a note, $1.41; POC 2 and 2b together $3.01. Earlier, POC 2 (drafting and pictures) done 2026-12-13: 9 drafts and 25 pictures for $1.60. Earlier, POC 1 (the first design) complete 2026-12-13: the owner took the recommended picks, moved every page's header to English, dropped the footer note, and left the current affairs presentation for later (swipe cards). The artboard: https://claude.ai/artifact/6XxPobPzd3W88gw1erUBjc. Earlier, POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. 
+**Status: POC 6 (the verdict) started 2026-12-13. Earlier, POC 5 (PDFs, phone and print) committed 2026-12-13: English editions, 32 PDFs on two engines, extraction, the GPT test (21 of 24 pass, every failure a question the note cannot answer; neither engine keeps Malayalam in typed order in its text layer), and Q6 passed on the owner's word ("all looks good"). Earlier, POC 4 (the owner's review) committed 2026-12-13: the editor records reasons, a verdict and a focused clock; the owner's first pass on 2026-12-13 (7 of 8 notes as good as the sample, 64 of 64 blocks OK) and their notes taken as D18 to D20 (everyday Malayalam with words to check, a labelled number under every picture, a closing block only when it ties to a fact in the note); the second look at the seven new closing blocks and the words to check is left open. Earlier, POC 3 (the note editor) done and committed 2026-12-13, with the owner's rounds D12 to D17: `/poc/notes` in `qbank-admin`, every item opening in a Word-style page editor over a local POC server, walked 15 of 15. Next: POC 4, the owner's review. Earlier, POC 2b (the owner's changes D7 to D11) done and committed 2026-12-13: the nine items redrafted on `notes-v3` and `ca-v2` with an AI diagram a note, $1.41; POC 2 and 2b together $3.01. Earlier, POC 2 (drafting and pictures) done 2026-12-13: 9 drafts and 25 pictures for $1.60. Earlier, POC 1 (the first design) complete 2026-12-13: the owner took the recommended picks, moved every page's header to English, dropped the footer note, and left the current affairs presentation for later (swipe cards). The artboard: https://claude.ai/artifact/6XxPobPzd3W88gw1erUBjc. Earlier, POC 0 (brief and bars) complete 2026-12-12: the owner accepted the go bars (the Vocabspedia sample is the expected outcome, not a replica) and widened the topics to well-covered, middle and least-covered areas, so accuracy can be compared by coverage.** The branches `poc/learning-content` are cut in this root repo (from `main` `115c013`), `qbank-api` (from `master` `bffe558`) and `qbank-admin` (from `master` `19938bce`), as git worktrees under this root's ignored `scratchpads/learning-content-poc/`, because the main folders hold another session's uncommitted work. 
 
 **Owner repos:**
 - This root repo: this file, its two companions in [learning-content-poc/](learning-content-poc/), and `CLAUDE.md`.
@@ -296,8 +296,48 @@ Counted read-only on the local stack's database (`qbank`, bundle v2) on 2026-12-
 - **Exit:** the figures recorded here.
 
 ### POC 5: PDFs, phone and print
-- [ ] `scripts/poc-notes/english.ts`: the English edition made on demand from each reviewed Malayalam topic (D6), cost and time logged apart. The reviewed topics rendered to PDF in Malayalam and English with Chromium and with `@react-pdf`; extraction against the source and the GPT upload test (Q7); file size and render time.
-- [ ] A phone check and a black-and-white A4 print; the owner's view of the design in use (Q6).
+- [x] `scripts/poc-notes/english.ts`: the English edition made on demand from each reviewed Malayalam topic (D6), cost and time logged apart. The reviewed topics rendered to PDF in Malayalam and English with Chromium and with `@react-pdf`; extraction against the source and the GPT upload test (Q7); file size and render time. (2026-12-13, committed)
+  - **The English edition** (`qbank-api/scripts/poc-notes/english.mjs`, `english-v1`, GPT-6.1 Terra at low effort):
+    - **How:** every reader-facing text of the reviewed note (a key ending in `_ml`, a table's rows, a Remember line's lead) goes as a numbered list and is put back in place, so the edition keeps the note's shape. The picture labels and captions go with it. The bank's questions are not translated (P3).
+    - **Diagrams:** the AI diagrams carry Malayalam labels, so `english-diagrams.mjs` rewrites each drawing prompt with English labels and draws it again.
+    - **Cost (Q5, counted apart):** text $0.007 to $0.012 a note (15 to 21 seconds), diagrams $0.045 to $0.09 a note. $0.62 for the eight notes, nearly all of it the diagrams. No Malayalam left outside the bank's questions.
+  - **The PDFs:** 32, eight notes in two editions on two engines, in `work/poc-notes/pdf/` (sizes and times in `renders.json`).
+    - **Chromium** prints the print page (`qbank-admin` `/poc/notes/:item/print?lang=ml|en`, `PocNotePrint.jsx`; the reviewer's marks not drawn, A4 with 14 mm top and bottom margins, nothing cut across a page, a figure at most 430 px tall in print) through `qbank-admin/scripts/poc-notes/render-chromium.mjs`.
+    - **`@react-pdf`** draws the same note, order, numbers and labels from its JSON (`render-react-pdf.mjs`; Inter with Manjari as the fallback, TTF in `work/poc-notes/fonts/`).
+    - The page's own words switch by edition (`note-editor/helpers/editionText.js`).
+
+    | Engine | Pages | Size | Render time |
+    |---|---|---|---|
+    | Chromium | 5 to 7 | 0.97 to 2.7 MB | 1.5 to 2.3 s |
+    | `@react-pdf` | 4 to 6 | 0.79 to 2.5 MB | 0.3 to 1.0 s |
+
+    The size is mostly the full-size PNG diagrams; compressing them is a product-track job.
+  - **What each engine draws:** both shape Malayalam correctly on the page (conjuncts, chillu letters, vowel signs).
+    - `@react-pdf` once broke a line just before a full stop and drew a dash there. A first version of the renderer also cut the last two letters off lines that began with a bold term; that was the renderer's own markup handling, fixed.
+  - **Extraction (pdf.js, `extract-check.mjs`; `pdf/extraction.md`; averages, the lowest in brackets):**
+
+    | Engine | Edition | Latin, word for word | Malayalam, word for word | Malayalam, order repaired | Malayalam letters present |
+    |---|---|---|---|---|---|
+    | Chromium | ML | 100% (100%) | 6.7% (3.8%) | 14.4% (4.5%) | 89% (85.1%) |
+    | Chromium | EN | 96.5% (79.3%) | 4.1% | 14.4% | 78% |
+    | `@react-pdf` | ML | 98.8% (90.4%) | 7.6% (6.3%) | 88.8% (76.1%) | 98% (97%) |
+    | `@react-pdf` | EN | 90.6% (69.6%) | 6.4% | 88.5% | 97.7% |
+
+    - **Neither text layer holds Malayalam as typed.** Both keep the pre-base vowel signs (െ േ ൈ) and the ്ര sign in drawn order ("െതർേമാമീറ്റർ" for തെർമോമീറ്റർ).
+      - `@react-pdf` keeps the words otherwise intact: putting the signs back gives 88.8%.
+      - Chromium also splits words and drops signs ("മൂ ല ം" for മൂല്യം), and 11% of its Malayalam letters are missing.
+    - **Q7's extraction bar (99% of Malayalam characters correct on one engine) fails on both.** The English layers have smaller faults: `@react-pdf` writes the curly apostrophe as "&" and a superscript ² as 2; Chromium only the apostrophes. (The English editions also carry the bank's Malayalam questions, counted under Malayalam.)
+  - **The GPT upload test (`gpt-pdf-test.mjs`; `pdf/gpt-test.md`):**
+    - **How:** each topic's PDF goes to GPT-6.1 Terra as a file input, with "answer only from the uploaded document" and the ten questions. A second call scores each answer against the note's own text, leaving out what the note does not answer. Question 10 is compared in code.
+    - **Result:** 21 of 24 PDFs pass; 117 of 121 counted answers right; question 10 copied exactly in 10 of 10 Malayalam PDFs.
+    - **The three failures are not reading:**
+      - Aqua regia's question 9 asks what happened "in 1940 in Copenhagen", while the note tells the de Hevesy story without the year or the city. The model said NOT IN DOCUMENT and the check counted it against it, on both Malayalam PDFs and the English `@react-pdf` one.
+      - The English edition writes the Malayalam name in Latin letters ("rajadravakam"), and the model gave രാജദ്രാവകം from its own knowledge.
+    - **So a GPT reads these PDFs, Malayalam included, despite the broken text layer:** with a file input it reads the pages as pictures too. Search, copying, screen readers and any tool that reads only the text layer would get scrambled Malayalam. A text edition beside the PDF (or a text layer in typed order) is a product-track item for 0092.
+    - Cost: $0.41.
+  - **Cost of POC 5's first box:** $1.04 (the English edition $0.62, the GPT test $0.41).
+  - **Checked:** the POC 3 walk 15 of 15 and the POC 4 walk 8 of 8, run with the owner's reviews set aside and put back byte for byte.
+- [x] A phone check and a black-and-white A4 print; the owner's view of the design in use (Q6). The owner, 2026-12-13, after the PDFs and the print page: "all looks good". Q6 passes on the owner's word: it reads on a phone and in print, and the design is worth refining rather than restarting. No engine was preferred.
 - **Exit:** the figures recorded here per engine.
 
 ### POC 6: verdict
