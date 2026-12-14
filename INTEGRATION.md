@@ -736,6 +736,23 @@ Each note should name: the endpoint(s), the DTO/enum/permission changes, and whi
 
 ---
 
+## Learning content contract (0093)
+
+**Status:** the API's Phases 1 and 2 built 2026-12-14 on the branch `learning-content-2026-12` ([qbank-api/doc/roadmaps/learning-content.md](qbank-api/doc/roadmaps/learning-content.md)); the admin reads it from its Phase 4. Behind the `learning-content` flag, off on the server.
+
+- **What it is.** Revision notes drafted from the bank in waves from a subject's **note plan** (Phase 1) and stored as **notes** a person reviews, approves and publishes (Phase 2). The vendor's alone: every route refuses anyone outside the System organization with a 403.
+- **Permission seam.** One resource, `learning-content`: `read` (plans, runs, notes, pictures), `run` (anything that spends: a plan, the paid split; the superadmin's alone until granted), `review` (saving a review, and the review steps of a note), `publish` (editing and approving a plan; publishing, archiving and reopening a note). The vendor `admin` holds read, review and publish; a hired reviewer is granted `read` and `review` by override (D12).
+- **Endpoint seam.** `/learning-content/subjects`, `/plans` (list, `lookup`, `preview`, start, one, `markdown`, `edits`, `split`, `approve`), `/runs`, `/notes` (list, one, `assets/:assetId`, `review`, `move`). A make and a split answer a run at once (202) and are read by polling `/runs/:id`. A note's save and move name the `revision` they read; an older one is 409, never an overwrite.
+- **Enum seam.** On `/api/config` since Phase 2: `learningNoteKind`, `learningPlanStatus`, `learningNoteState`, `learningRunKind`, `learningRunStatus`, `learningNoteStatus`, `learningBlockType`, `learningBlockMark`, `learningReviewReason`, `learningPictureMark`, `learningNoteVerdict`, `learningAssetKind`. Back office only in the learner's and writer's drift manifests; the admin mirrors them in its Phase 4 (its `check:drift` flags them until then).
+- **Content seam.** A note's content is `notes-v5`'s chain form: every text `{ ml, en? }`, a plain string with `**bold**` and `$…$`; every block with a fixed id; the `pyq` ids and `seeAlso` links locked. A note's steps are the API's `src/common/learning-note-lifecycle.ts`; a frontend mirrors it only to hide what the API would refuse.
+- **Delivery.** Nothing reaches `qbank-learner` or Telegram until a delivery roadmap; only a note's `published` copy is ever shown to a learner.
+
+### Before building a feature that touches learning content
+
+1. Does it change a note's step? Go through `POST /learning-content/notes/:id/move`; never write a status.
+2. Does it edit a note? Send the `revision` you read, and never change `pyq` or `seeAlso`.
+3. Does it show a note to a learner? Only its `published` copy, and only after a delivery roadmap.
+
 ## Known contract quirks (don't get caught by these)
 
 - **Port is 5000, not 3000.** The code default is 3000, but [.env](qbank-api/.env) sets `PORT=5000` and the frontend targets 5000. Trust 5000. Swagger UI: `http://localhost:5000/api/docs`.
