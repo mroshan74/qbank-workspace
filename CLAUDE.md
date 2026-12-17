@@ -228,7 +228,14 @@ Built and committed on 2026-12-07, one commit a phase in `qbank-admin`:
 - today's 600 px, and less text throughout
 - a footer of one primary move, Edit and a More menu built from the row menu's own moves
 
-Decisions D1 to D20 (2026-12-17, three rounds). Round 2, from the owner's notes, puts every block in a tab and keeps everything in the drawer, with no second dialog; round 3 settles five tabs at 600 px. **Phase 0 complete (2026-12-17):** the roadmap and the artboard (https://claude.ai/artifact/VwtFtqPPLTNpYnD9Er29NU, boards A to K) were approved and committed. The handover for Phase 1 is `docs/roadmaps/handover/question-drawer-phase-1.md`; nothing is pushed.
+Decisions D1 to D20 (2026-12-17, three rounds). Round 2, from the owner's notes, puts every block in a tab and keeps everything in the drawer, with no second dialog; round 3 settles five tabs at 600 px. **Built: Phases 0 to 4 complete on 2026-12-17**, one commit a phase in `qbank-admin` on the branch:
+- **Phase 0:** the roadmap and the artboard (https://claude.ai/artifact/VwtFtqPPLTNpYnD9Er29NU), approved.
+- **Phase 1:** the header and footer.
+- **Phase 2:** five tabs.
+- **Phase 3:** the explanation laid out per option, and Related for judging only.
+- **Phase 4:** the walk, 65 of 65 on the stack.
+
+Merging into `master` waits for the owner's word. Nothing is pushed, and the admin deploys alone.
 
 **Learning content, the fresh build** (the owner, 2026-12-15) is owned by `qbank-api`: [qbank-api/doc/roadmaps/learning-content.md](qbank-api/doc/roadmaps/learning-content.md), decision [0093](qbank-api/doc/decisions/0093-learning-content.md).
 - **What it is:** revision notes drafted from the bank in waves from a subject's note plan, as topic notes and concept notes together from one source of facts. They are reviewed in a TipTap editor, published as a PDF and a text edition with their files on Cloudflare R2, and linked from questions, concepts and the knowledge graph.
