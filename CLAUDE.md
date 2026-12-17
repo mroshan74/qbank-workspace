@@ -237,7 +237,7 @@ Decisions D1 to D20 (2026-12-17, three rounds). Round 2, from the owner's notes,
 - **Phase 5 (round 4):** the tab row first, six tabs (Question with its classification, opened every time; Explanation; Details with the source and record; Checks; Related; Notes), 25 of 25.
 - **Phase 6:** Run intelligence out of the drawer (D26), since a list of questions run together is planned.
 
-Merging into `master` waits for the owner's word. Nothing is pushed, and the admin deploys alone.
+**Complete, merged into `master` (`qbank-admin` 8889707b) and `main` here on 2026-12-17** (fast-forwards; the branches deleted). Nothing is pushed, and the admin deploys alone (no API change).
 
 **Learning content, the fresh build** (the owner, 2026-12-15) is owned by `qbank-api`: [qbank-api/doc/roadmaps/learning-content.md](qbank-api/doc/roadmaps/learning-content.md), decision [0093](qbank-api/doc/decisions/0093-learning-content.md).
 - **What it is:** revision notes drafted from the bank in waves from a subject's note plan, as topic notes and concept notes together from one source of facts. They are reviewed in a TipTap editor, published as a PDF and a text edition with their files on Cloudflare R2, and linked from questions, concepts and the knowledge graph.
