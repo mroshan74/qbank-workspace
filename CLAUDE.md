@@ -228,13 +228,14 @@ Built and committed on 2026-12-07, one commit a phase in `qbank-admin`:
 - today's 600 px, and less text throughout
 - a footer of one primary move, Edit and a More menu built from the row menu's own moves
 
-Decisions D1 to D20 (2026-12-17, three rounds). Round 2, from the owner's notes, puts every block in a tab and keeps everything in the drawer, with no second dialog; round 3 settles five tabs at 600 px. **Built: Phases 0 to 5 complete on 2026-12-17**, one commit a phase in `qbank-admin` on the branch:
+Decisions D1 to D20 (2026-12-17, three rounds). Round 2, from the owner's notes, puts every block in a tab and keeps everything in the drawer, with no second dialog; round 3 settles five tabs at 600 px. **Built: Phases 0 to 6 complete on 2026-12-17**, one commit a phase in `qbank-admin` on the branch:
 - **Phase 0:** the roadmap and the artboard (https://claude.ai/artifact/VwtFtqPPLTNpYnD9Er29NU), approved.
 - **Phase 1:** the header and footer.
 - **Phase 2:** five tabs.
 - **Phase 3:** the explanation laid out per option, and Related for judging only.
 - **Phase 4:** the walk, 65 of 65 on the stack.
 - **Phase 5 (round 4):** the tab row first, six tabs (Question with its classification, opened every time; Explanation; Details with the source and record; Checks; Related; Notes), 25 of 25.
+- **Phase 6:** Run intelligence out of the drawer (D26), since a list of questions run together is planned.
 
 Merging into `master` waits for the owner's word. Nothing is pushed, and the admin deploys alone.
 
