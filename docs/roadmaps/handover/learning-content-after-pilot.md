@@ -21,7 +21,7 @@ Where things stand on the local stack:
   - spend: $0.195 a note drafting, $0.155 in Batch against the reference's $0.153.
 
 What is open, each the owner's to start:
-1. **The merge and the deploy.** The merge is the owner's, in each of the six repos, and so is the push. Deploy the API before the admin. On a server:
+1. **The deploy.** The branch was merged into every trunk on 2026-12-17 (fast-forwards; the branch deleted). The push is the owner's. Deploy the API before the admin. On a server:
    - the R2 keys must be set;
    - the `backup/v1/` objects must be in the server's bucket before a seed restores the bundle;
    - `learning-content` must be switched on after a fresh seed (it defaults off).
