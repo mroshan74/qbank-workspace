@@ -932,6 +932,13 @@ and additive — the rendering stayed entirely in the browser.
    `Page size` with `A4 — for printing` / `Phone-friendly — narrow pages` (the
    batch modal), and `Phone-friendly` in Download History. "Profile", "export
    profile" and "mobile" are all avoided as jargon or ambiguous.
+   **Since 2026-12-17** (the admin's question-paper-editor-fixes-2026-12, D1)
+   the admin names a download by one list on every surface, Paper + answer key,
+   Paper only, Answer key only, Marked answers and Phone-friendly
+   (`qbank-admin/src/pages/question-paper-editor/data/downloadTypes.js`): the
+   phone edition carries the key (`both` with `mobile`) as the learner app's
+   does, the admin offers `marked` too, and the batch modal's Page size field
+   is gone. No API change.
 
 Two contract details worth carrying forward:
 
