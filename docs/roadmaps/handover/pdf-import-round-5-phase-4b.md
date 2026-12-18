@@ -13,6 +13,12 @@ Start **Phase 4b of the PDF extractor's round 5**. Read these first; the repo fi
 - **Phase 5b** (the extractor reads statements as printed, prompt `pdf-import-v5`) is committed: api `3514f99`, admin `696e6e36` (and `5e72b6fb`, a doc fix), root `07432d0`.
 - **The stack** runs this branch on the owner's dev bucket. Rebuild it after every phase (`qbank-deploy/scripts/local.sh up -d --build api web`), the owner's standing word.
 
+**Branch.** `pdf-import-round-5-2026-12`, in each repo's own folder (`qbank-api`, `qbank-admin`, `qbank-deploy`, `qbank-learner`, `qbank-writer`, the root).
+- No git worktrees, and no copies under `scratchpads/`.
+- Check `git status` everywhere first, and leave other sessions' work alone.
+- Stage only this phase's files, by name, and read every commit's `--stat`.
+- No `sed -i` over a glob. In a node patch script, never `s.replace(a, b)` with a string `b`, since `` $` `` in it copies the file; use `split(a).join(b)` or the Edit tool.
+
 **What Phase 4b fixes** (found in Phase 4):
 - **The box.** Seven papers (051, 068, 070, 072, 088, 092, 102) print a booklet box, a black square with "A", at the head of each page as a picture.
 - **What it causes.** The parser hangs it under the previous page's last question as a second part, about 72 pt tall: 135 strips on 115 questions.
