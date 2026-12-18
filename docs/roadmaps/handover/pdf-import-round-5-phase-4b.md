@@ -10,7 +10,7 @@ Start **Phase 4b of the PDF extractor's round 5**. Read these first; the repo fi
 
 **Where things stand.**
 - **Phases 0 to 4 and 5a** are complete and committed. 5a is api `a298cf7`, admin `7448d60a`, learner `c8d9385`, writer `3078d01`, root `c0a3daa`.
-- **Phase 5b** (the extractor reads statements as printed, prompt `pdf-import-v5`) is built. Check `git log`; if the owner has not given the word to commit it, ask first and stage only 5b's files.
+- **Phase 5b** (the extractor reads statements as printed, prompt `pdf-import-v5`) is committed: api `3514f99`, admin `696e6e36` (and `5e72b6fb`, a doc fix), root `07432d0`.
 - **The stack** runs this branch on the owner's dev bucket. Rebuild it after every phase (`qbank-deploy/scripts/local.sh up -d --build api web`), the owner's standing word.
 
 **What Phase 4b fixes** (found in Phase 4):
