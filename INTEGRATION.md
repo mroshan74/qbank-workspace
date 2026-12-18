@@ -767,6 +767,15 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 - **Accept** takes optional `statementLabelStyle` and `afterStatements` and writes both onto the question.
 - No new enum or route.
 
+**Phase 6a** (tables, the bank's question everywhere it shows; the owner's picks P6-1 to P6-8):
+- **Data:** the question and `afterStatements` may hold a ruled table, TipTap's `table` > `tableRow` > `tableHeader` or `tableCell` > paragraphs (text, bold, underline, formulas). At most 6 columns and 20 rows, every row as wide as the first, no merged cell and no table in a cell; no other field may hold one (the API's `richTextWithTableInputSchema`, a `400` naming the rule). A match the following is one: "List I" against "List II" as a heading row, each label in its cell as printed (P6-3).
+- **The plain mirror** joins a table's cells with " | " and its rows with "; " (the API's `extractPlainText`; the admin's and the learner's `toPlainText` port it exactly). The paid stages read a table through it (R5-14).
+- **The content flag:** every question response carries `content { formula, table, figure }` (`figure` false until Phase 7), derived on all three write paths; so does each question an intelligence route shows as one line of text (the knowledge graph's node, a concept's questions, a merge's sample, explanations and facts, the pattern snapshot's forecast question, shape 7).
+- **Enum:** `telegramSkipReason` gains `has_table`, mirrored in the admin (`TELEGRAM_SKIP_REASON.HAS_TABLE`, "1 has a table"); the learner and writer already list the enum as back office only.
+- **Drawn:** every edition of the server's paper PDF (`CODE_VERSION` 3; on the phone edition a wide table shrinks to 85% before it wraps, P6-5), the paper editor's canvas (and its page breaks count a table's rows), the admin's shared renderer (a `<div>` around a value holding a table), the learner's quiz card (a table scrolls in its own box, never the page, R5-10). A Telegram poll leaves the question out; a question with a formula or a table gives no option entities (R5-13); a learning note leaves table questions out (R5-16); the admin's plain-text screens put a "Table" tag before the line (R5-15).
+- **The editor:** the question sheet's Table button (`TableToolButton`), on the question and the line after its statements only: Insert a table, Add a row below, Remove this row, Add a column to the right, Remove this column.
+- **The writer** draws no table; its form sends only the fields that changed, so a table survives a save that leaves the stem alone, and its warning names a table.
+
 Two seams of round 5 cross beyond the import:
 
 - **The bank's question gains what the print holds:**
