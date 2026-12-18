@@ -752,6 +752,14 @@ Two seams of round 5 cross beyond the import:
   - `table` and `figure` nodes in the stem's rich document
 
   The admin, the learner, Telegram and **every edition of the server's question paper PDF** draw each piece in the same phase that adds it (0096 D2). `qbank-writer` lists the new values in its drift manifest and leaves the fields untouched on save.
+
+  **Every other reader asks one derived flag** (0096 D7, the roadmap's R5-11 to R5-18). That flag is `content { formula, table, figure }` on the question.
+  - `telegramSkipReason` gains `has_table` and `has_figure`, mirrored in the admin and listed in the learner's and writer's manifests.
+  - A question with any of the three gives no option entities.
+  - A figure question is left out of fact cards, verdicts, key checks and explanations, and kept for the classifier.
+  - The admin's plain-text screens show a "Table" or "Figure" tag.
+  - Learning notes leave both out.
+  - The paper editor's page breaks count them.
 - **The import's files move to the shared file store (R2).** The store is lifted out of learning content without changing its keys. A question's figure is a store file under `questions/figures/`, which the seed export carries.
 
 - **What it is.** The vendor's staff upload an annotated previous-year exam PDF (the answers highlighted green or yellow, the deleted questions marked red). The API reads the question numbers, the option labels, the English text and every mark from the text layer and the annotation geometry in code, cuts a picture of each question from the rendered page, and, once a person has seen a price and pressed Start, has GPT-6.1 Terra transcribe the Malayalam from each picture, one question a call. A reviewer reads every draft against its crop in the admin and accepts it as a draft question on the paper, or rejects it. Deleted, match-the-following and figure, table or diagram questions are never imported and are listed with their reason.

@@ -301,7 +301,15 @@ It also touches:
 - `qbank-deploy` (Phases 3 and 8)
 - `qbank-writer` (its drift manifest)
 
-Status: Phase 0 is complete (2026-12-18: the roadmap, decision 0096 and the boards, approved and committed). Phase 1 is complete and committed (2026-12-18: crops end below their options and page furniture is left out, 737 crop boxes to 0 on the 54 papers; deleted questions cropped; prompt v4). Phase 2 is complete and committed (2026-12-18: Leave out on Start for an annotated paper, Delete unmarked with a reason, two new skip reasons). Phase 3 is built (2026-12-18), uncommitted: the file store shared in `qbank-api/src/file-store/` under `FILE_STORAGE`, a new import's PDF and pictures on R2 for good with a presigned `cropUrl`, the stack rebuilt and checked against the dev bucket. Phase 4 (cropping a question again by hand) is next; the stack is rebuilt from the branch after each phase (the owner, 2026-12-18). One phase at a time, each committed on the owner's word; nothing is pushed.
+Status: Phase 0 is complete (2026-12-18: the roadmap, decision 0096 and the boards, approved and committed). Phase 1 is complete and committed (2026-12-18: crops end below their options and page furniture is left out, 737 crop boxes to 0 on the 54 papers; deleted questions cropped; prompt v4). Phase 2 is complete and committed (2026-12-18: Leave out on Start for an annotated paper, Delete unmarked with a reason, two new skip reasons). Phase 3 is complete and committed (2026-12-18: the file store shared in `qbank-api/src/file-store/` under `FILE_STORAGE`, a new import's PDF and pictures on R2 for good with a presigned `cropUrl`, the stack rebuilt and checked against the dev bucket). An amendment the same day (R5-11 to R5-18, 0096 D7) lists every other reader of a question's content. Each reader asks one derived flag, `content { formula, table, figure }`:
+- Telegram polls skip a table or figure question.
+- A question with a formula, table or figure gives no option entities (the owner's strict pick).
+- A figure question is left out of fact cards, verdicts, key checks and explanations, and kept for the classifier.
+- Plain-text screens show a tag.
+- Learning notes leave both out.
+- The editor's page breaks count them.
+
+Phases 5 to 7 carry these as "Where it shows" lists. Phase 4 (cropping a question again by hand) is next; the stack is rebuilt from the branch after each phase (the owner, 2026-12-18). One phase at a time, each committed on the owner's word; nothing is pushed.
 
 **App audit and cleanup** (the owner, 2026-12-11: the whole admin app and its API checked for contradictory, odd and dead features and POC leftovers, against comparable products; no code changed until each part is briefed and discussed) is owned by `qbank-admin`: [qbank-admin/docs/roadmaps/app-audit-cleanup-2026-12.md](qbank-admin/docs/roadmaps/app-audit-cleanup-2026-12.md), on the branch `app-audit-cleanup-2026-12` in `qbank-admin`, `qbank-api` and here (and in `qbank-learner` and `qbank-writer` for Phase 1's drift manifests only). Its findings are the roadmap's appendix, and every API removal was checked against all seven repos (its Cross-repo impact table). The owner's decisions:
 - **D1:** Settings › Platform › Paper exports' licence notice, which nothing prints today, becomes the notice a new organization starts from.
