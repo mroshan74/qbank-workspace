@@ -767,12 +767,6 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 - **Accept** takes optional `statementLabelStyle` and `afterStatements` and writes both onto the question.
 - No new enum or route.
 
-**Phase 7** (figure questions stay out; the owner, 2026-12-19, P7-1 to P7-4):
-- **No figure in the bank.** A question that needs a figure is skipped by default and brought in by a reviewer only as text or by hand; the planned figure node, its store files, its PDF and its readers were dropped.
-- **Data:** `content` is `{ formula, table }`: `figure` came out (`questionContentFlagsSchema`, the Question's sub-schema, every reader).
-- **The skip:** the parser no longer skips a question on drawn paths (`has_diagram` from geometry), which on the 54 papers were mostly ruled tables, formulas and text overlays; the model, reading the crop, skips a real figure or diagram. An embedded picture is still skipped by the parser.
-- No new enum or route.
-
 **Phase 6a** (tables, the bank's question everywhere it shows; the owner's picks P6-1 to P6-8):
 - **Data:** the question and `afterStatements` may hold a ruled table, TipTap's `table` > `tableRow` > `tableHeader` or `tableCell` > paragraphs (text, bold, underline, formulas). At most 6 columns and 20 rows, every row as wide as the first, no merged cell and no table in a cell; no other field may hold one (the API's `richTextWithTableInputSchema`, a `400` naming the rule). A match the following is one: "List I" against "List II" as a heading row, each label in its cell as printed (P6-3).
 - **The plain mirror** joins a table's cells with " | " and its rows with "; " (the API's `extractPlainText`; the admin's and the learner's `toPlainText` port it exactly). The paid stages read a table through it (R5-14).
@@ -788,6 +782,19 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 - **No longer skipped:** `match_the_following` and `has_table` for new items, from the text layer (`geometrySkip`) and the model (`skipReasonOf`); old items so skipped may be read again.
 - **Accept** takes optional `table` (null takes it away) and `afterTable` and writes the stem as the editor's document: text, table, sentence; a table past the bank's limits is a 400.
 - No new enum or route.
+
+**Phase 7** (figure questions stay out; the owner, 2026-12-19, P7-1 to P7-4):
+- **No figure in the bank.** A question that needs a figure is skipped by default and brought in by a reviewer only as text or by hand; the planned figure node, its store files, its PDF and its readers were dropped.
+- **Data:** `content` is `{ formula, table }`: `figure` came out (`questionContentFlagsSchema`, the Question's sub-schema, every reader).
+- **The skip:** the parser no longer skips a question on drawn paths (`has_diagram` from geometry), which on the 54 papers were mostly ruled tables, formulas and text overlays; the model, reading the crop, skips a real figure or diagram. An embedded picture is still skipped by the parser.
+- No new enum or route.
+
+**Phase 8a** (compare mode in the API; P8-1 to P8-4):
+- **Upload:** `mode: compare` on a **published** original paper holding numbered questions (a draft is the 400 then; `new` keeps the draft-only rule). Each item is matched to the bank's question by number (`existingQuestionId`); one with no match is accepted as a new question. The cap is 10 MB.
+- **The comparison** on each read item of a compare import: a field per part (question, table, the sentence after it, each statement, the label style, the line after the statements, each option, the answer where the print carries a mark), each `same`, `minor` (spacing or punctuation alone) or `differs`; the bank's duplicate options; and, read through question intelligence's services, a waiting key check, an independent answer that disagrees, an accepted explanation (left in place, P8-4), the model's highlight against the bank's key.
+- **Decisions:** `POST …/items/:number/correct` (the fields taken from the print) through `QuestionsService.correctFromPrint`, the question keeping its id and status, the paper's cached copy dropped and its PDF drawn afresh; `POST …/items/:number/keep` (nothing written); Undo putting the bank's version back; accept refused on a matched item.
+- **Enums:** `pdfImportMode`, `pdfImportCompareDecision`, `pdfImportCompareState` on `/api/config`, mirrored exactly in the admin, listed as back office only in the learner's and writer's manifests.
+- **The seed:** `pnpm run seed:export-questions -- --version 4` writes the System organization's previous-year questions to `data/dumb/questions.bulk.v4.json`, ids kept; the manifest and qbank-deploy's bootstrap line move to v4 in 8b, after the corrections.
 
 Two seams of round 5 cross beyond the import:
 
