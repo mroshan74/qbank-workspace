@@ -811,6 +811,8 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 - **Labels:** a roman label in capitals where the options cite capitals (below), so `CODE_VERSION` is 4 and every kept paper PDF is drawn afresh.
 - No enum, permission or route; the parser's statement count (a Malayalam page's first statement, two statements on one row) changes no field.
 
+**Phase 9c** (the compare card, P9c-1 to P9c-4, 2026-12-20): an item's `comparison` gains `answerCheck { option, sure, reason? }` (optional, with `answerDisagrees`). Everything else is the admin's: Columns | Diff on the compare table (the `diff` package, letters by grapheme, an invisible joiner marked), a one- or two-letter row opening on Bank, and the answer check's pick and reason on the card. No enum, permission or route.
+
 Two seams of round 5 cross beyond the import:
 
 - **The bank's question gains what the print holds:**
