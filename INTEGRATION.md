@@ -817,6 +817,13 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 
 **Phase 9e** (maths compared, sort and Go to, P9e-1 to P9e-5, 2026-12-20): `mediumDiffers` keeps its shape but is worked out from the two texts' own letters (most of one side Malayalam and most of the other English; maths and digits count for neither), and `correct`'s refusal follows the same rule, so a question of numbers is compared and corrected in full. The rest is the admin's: maths drawn in Diff, the word in use bold, Sort and Go to (`/`) on the review page. No enum, permission or route.
 
+**Round 6 (a faster review page, 2026-12-21)** is [qbank-admin/docs/roadmaps/pdf-extractor-review-round-6.md](qbank-admin/docs/roadmaps/pdf-extractor-review-round-6.md), on the branch `pdf-review-round-6-2026-12` in `qbank-admin`, `qbank-api` and this root. Only its Phase 1 touches the API, under decision [0097](qbank-api/doc/decisions/0097-field-boxes-on-the-picture.md). **Phase 1** (each field's place in the picture, R6-P16):
+- **Data:** an item gains `geometry.fields`, `[{ kind, index?, page, rect: { x1, y1, x2, y2 } }]` in PDF points, y up, in the same space as `geometry.parts`. `kind` is `stem`, `statement`, `after` (the line printed after the statements) or `option`; `index` is a statement's place (0 is the first) or an option's (0 is A). A field over two pages has a box on each. The boxes lie inside their page's part and never share any area.
+- **When it is there:** written at upload only when every box is clean (98.6% of the 54 papers' questions); absent on a question with one doubtful box, after a hand crop (`recrop` clears it), and on an import made before. **Absent means the whole picture**, never an error.
+- **The line after the statements** has its own box only on an English page where the line is found; otherwise it is inside the last statement's box.
+- **Placing a field on the picture** needs nothing more from the API: a crop is its parts stacked top to bottom at 2 px a point, so a field's pixels are `x = (rect.x1 - part.x1) * 2`, `y = (sum of the earlier parts' heights + part.y2 - rect.y2) * 2`.
+- **`pdfImportFieldKind`** is in `qbank-api/src/common/enums.ts` and **not on `/api/config`**: it names geometry, never a value a person picks or reads, so the admin keeps no mirror and no drift manifest lists it. No route, permission, prompt or price changes.
+
 Two seams of round 5 cross beyond the import:
 
 - **The bank's question gains what the print holds:**
