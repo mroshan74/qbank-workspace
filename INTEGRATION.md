@@ -815,6 +815,8 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 
 **Phase 9d** (picking a word, P9d-1 to P9d-6, 2026-12-20): the admin's only. In Diff a changed word is picked Bank or Print on its own, and Correct sends the field as put together, through the same `POST …/correct` body (a field's text, as before), so the API takes a mixed field like any other. The exact printed text is deferred to a POC (`qbank-api/doc/to-dos/legacy-font-text-layer-poc.md`). No enum, permission or route.
 
+**Phase 9e** (maths compared, sort and Go to, P9e-1 to P9e-5, 2026-12-20): `mediumDiffers` keeps its shape but is worked out from the two texts' own letters (most of one side Malayalam and most of the other English; maths and digits count for neither), and `correct`'s refusal follows the same rule, so a question of numbers is compared and corrected in full. The rest is the admin's: maths drawn in Diff, the word in use bold, Sort and Go to (`/`) on the review page. No enum, permission or route.
+
 Two seams of round 5 cross beyond the import:
 
 - **The bank's question gains what the print holds:**
