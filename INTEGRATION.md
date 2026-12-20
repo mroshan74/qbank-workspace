@@ -804,10 +804,17 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 
 **Phase 9** (the walk and a pilot, P9-1 to P9-4, 2026-12-20): no contract changes. Four new papers and two old ones run end to end on the stack and published, every edition downloaded as staff and learner with its text copied out (MuPDF), the boards walked as two roles, every probe green, $1.28 of GPT-6.1 Terra. Two probes fixed (`probe:pdf-import`, `probe:pipelines`), no route. What it found for the seams is in `qbank-api/doc/to-dos/pdf-import-round-5-phase-9-findings.md`: compare mode cannot check an English-medium question against a bilingual print (the print side is the Malayalam), upper-case roman labels draw lower case (a fourth `statementLabelStyle` would cross every renderer). The admin editor's pages overcounted numbered-statement questions against the PDF (R5-17); fixed in `qbank-admin` the same day, the canvas taking the PDF's line pitches (`LINE_PITCH`) and the page estimate recalibrated, so a paper's editor pages come to its PDF's or one to four more.
 
+**Phase 9b** (the pilot's findings fixed, P9b-1 to P9b-9, 2026-12-20):
+- **Prompt** `pdf-import-v8` (v7 and v6 frozen): a spelling or form question's wrong options copied letter for letter, a misprint as printed, bold as `**…**` and underline as `<u>…</u>`, read by accept into `bold` and `underline` marks (`toContentField`, ported in the admin's `importMath.js`, whose `toDollarText` writes them back for the quick edit). v7 also gave the model the question's English page and was dropped after its sample; the text stays on the item as `hints.englishText` (optional) and is sent only by a prompt with `englishPage`.
+- **Checks** `spelling_question` (a stem that asks for the right word, form, sentence or sandhi) and `unbalanced_marks`, each a pill on the admin's review card; the statement count check is left out for a draft with a table.
+- **Compare:** an item's `comparison` gains `mediumDiffers` (boolean) and `bankMedium`; with `mediumDiffers` only the answer is compared, `correct` refuses any text field with a 400, and the admin's compare card says so ("English in the bank: only the answer compared").
+- **Labels:** a roman label in capitals where the options cite capitals (below), so `CODE_VERSION` is 4 and every kept paper PDF is drawn afresh.
+- No enum, permission or route; the parser's statement count (a Malayalam page's first statement, two statements on one row) changes no field.
+
 Two seams of round 5 cross beyond the import:
 
 - **The bank's question gains what the print holds:**
-  - `statementLabelStyle` (`roman`, `number` or `letter`; a missing style worked out from the options)
+  - `statementLabelStyle` (`roman`, `number` or `letter`; a missing style worked out from the options; since Phase 9b a roman label is drawn in capitals, (I) (II), where the options cite the statements in capitals and none in lower case, worked out from the options in every renderer and never stored: `statementLabel(…, options)` in the API's `src/common/statement-labels.ts`, the admin's and the learner's `src/lib/questionLabels.js`, change the three together)
   - up to six statements
   - `afterStatements`
   - a `table` node in the stem's rich document (no figure: a question that needs one is not taken into the bank, round 5 Phase 7)
