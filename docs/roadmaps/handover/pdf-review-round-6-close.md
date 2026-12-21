@@ -10,7 +10,7 @@ Close round 6 of the PDF extractor review (a faster review page): read back the 
 Read first: qbank-admin/docs/roadmaps/pdf-extractor-review-round-6.md, its status header and Phase 6 (the figures table and the open box).
 
 Where things stand.
-- Phases 0 to 7b are committed and merged into `master` (qbank-admin, qbank-api) and `main` (the root) on 2026-12-21, fast-forwards; the branch pdf-review-round-6-2026-12 is deleted. Nothing is pushed.
+- Phases 0 to 7b are committed and merged into `master` (qbank-admin, qbank-api) and `main` (the root) on 2026-12-21, fast-forwards; the branch pdf-review-round-6-2026-12 is deleted. Phase 7c followed on its own branch, also merged (the review's figures in Pipelines' figure strip; `qbank-admin` 66cd873f). Nothing is pushed.
 - The timed pass: the List as it was (master) is served from an export in scratchpads/pdf-review-round-6/before-app/ at http://127.0.0.1:5197 (`node_modules/.bin/vite preview --config vite.before.config.js` there; /api proxied to the stack), Focus on the stack at http://127.0.0.1:8080. The paper is 085/2026 (6b283ae1307edd18e4cf28dd). Each accept's time is on the item (`reviewedAt`), so the pass can be read from GET /api/pdf-imports/<id>/items: the seconds between consecutive decisions, the List's set against Focus's.
 - Someone may be reviewing on the stack: a walk's clean-up touches only the questions the walk itself decided (phase6-walk.mjs does; phase3-walk.mjs and phase5-walk.mjs still sweep every changed question, so do not run them while anyone is reviewing).
 
