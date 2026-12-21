@@ -1,6 +1,6 @@
-# Handover: PDF extractor review, round 6, after Phase 6
+# Handover: PDF extractor review, round 6, after Phases 6 and 7
 
-Phase 6 (the walk and the measure) was done on 2026-12-21 on the branch `pdf-review-round-6-2026-12`, with no change to the page. The parity list was walked in the List and in Focus as the superadmin and a vendor admin, on an ordinary and a compare import, with the `pdf-question-import` flag off and on: 171 of 171 (`scratchpads/pdf-review-round-6/tools/phase6-walk.mjs`). Phase 0's figures were taken again (`phase6-measure.mjs`; the table is in the roadmap's Phase 6), and every check passed: `check:copy`, `check:drift`, lint, the admin's build, the API's build, and `pdf:probe` 5,400 of 5,400. One box is still open: the owner's timed pass.
+Phase 6 (the walk and the measure) was done on 2026-12-21 on the branch `pdf-review-round-6-2026-12`, with no change to the page. The parity list was walked in the List and in Focus as the superadmin and a vendor admin, on an ordinary and a compare import, with the `pdf-question-import` flag off and on: 171 of 171 (`scratchpads/pdf-review-round-6/tools/phase6-walk.mjs`). Phase 0's figures were taken again (`phase6-measure.mjs`; the table is in the roadmap's Phase 6), and every check passed: `check:copy`, `check:drift`, lint, the admin's build, the API's build, and `pdf:probe` 5,400 of 5,400. One box is still open: the owner's timed pass. Phase 7 (the owner's notes after Phase 6, R6-P22 to R6-P29) followed on 2026-12-21: a stem with a table split with its table a row at a time, B switching Bank and Print, the keys on the buttons switched off and on, Lines | Diff at 32 px, a lens over the print, and Read by, the page and the count each said once; `phase7-walk.mjs` 70 of 70 and the parity walk again 171 of 171. The timed pass now measures Focus with Phase 7 in it.
 
 The prompt to paste into the next session:
 
@@ -10,7 +10,7 @@ Close round 6 of the PDF extractor review (a faster review page): read back the 
 Read first: qbank-admin/docs/roadmaps/pdf-extractor-review-round-6.md, its status header and Phase 6 (the figures table and the open box).
 
 Where things stand.
-- Branch pdf-review-round-6-2026-12 in qbank-admin, qbank-api and the root, each in its own folder (no worktrees). Phases 0 to 5 are committed; Phase 6 waits for the owner's word to commit (the roadmap, the feature doc, the root CLAUDE.md paragraph, this handover). Nothing is pushed.
+- Branch pdf-review-round-6-2026-12 in qbank-admin, qbank-api and the root, each in its own folder (no worktrees). Phases 0 to 7 are committed. Nothing is pushed.
 - The timed pass: the List as it was (master) is served from an export in scratchpads/pdf-review-round-6/before-app/ at http://127.0.0.1:5197 (`node_modules/.bin/vite preview --config vite.before.config.js` there; /api proxied to the stack), Focus on the stack at http://127.0.0.1:8080. The paper is 085/2026 (6b283ae1307edd18e4cf28dd). Each accept's time is on the item (`reviewedAt`), so the pass can be read from GET /api/pdf-imports/<id>/items: the seconds between consecutive decisions, the List's set against Focus's.
 - Someone may be reviewing on the stack: a walk's clean-up touches only the questions the walk itself decided (phase6-walk.mjs does; phase3-walk.mjs and phase5-walk.mjs still sweep every changed question, so do not run them while anyone is reviewing).
 
