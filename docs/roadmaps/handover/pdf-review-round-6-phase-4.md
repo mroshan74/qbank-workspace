@@ -1,0 +1,38 @@
+# Handover: PDF extractor review, round 6, after Phase 3
+
+Phase 3 (Focus for ordinary questions, `qbank-admin`, boards V, ZA and ZB) was built on 2026-12-21 on the branch `pdf-review-round-6-2026-12` and committed on the owner's word (`qbank-admin` 60214ec7). On the stack's rebuilt `web`, twenty pending questions were decided from the keyboard alone and put back, the Focus walk passed 77 of 77, and Phase 2's List walk passed again, 67 of 67. It awaits the owner's look and commit word; once committed, fill in the hash here.
+
+The prompt to paste into the next session:
+
+```
+Do Phase 4 of the PDF extractor review's round 6 (a faster review page), and only Phase 4.
+
+Read these first; the repo files are the authority:
+- The roadmap, qbank-admin/docs/roadmaps/pdf-extractor-review-round-6.md: the status header, the decisions R6-1 to R6-4, the picks R6-P1 to R6-P21 with the owner's answers (P7, P8, P9 and P13 matter most here, with the Word-style window P17 to P21 as built in Phase 3), the parity list (its "In Focus" column, the Compare rows), Phase 3's notes, and Phase 4 with its exit.
+- Board W on the canvas, the Round 6 row of https://claude.ai/artifact/TBpHfeu3zE3EppUPYrEN9f (a compare question in Focus: one block a difference, older imports with no boxes, the answer check), and board ZB's compare state (q=compare) for the window around it. Board sources in the root's ignored scratchpads/pdf-review-round-6/ (node build.mjs <Board>, node preview.mjs <Board> [state=value]).
+- qbank-admin/CLAUDE.md, DESIGN.md §6.13, docs/arch/11-shared-atoms-manifest.md, docs/arch/12-user-facing-copy.md, docs/arch/08-layout-navigation.md (its "Focus window" section), docs/features/pdf-extractor.md (its round 6 paragraphs).
+- What Phase 3 built, in qbank-admin/src/pages/review/pdf/import-review/: focus/PdfImportFocusPage.jsx (drawsOwn decides what Focus draws itself; everything else goes to FocusListCard, the List's own card in Focus's frame, which is where a compare question shows today), focus/components/ (FocusTitleBar, FocusRibbon, FocusRail, FocusQuestion, WholePicture, FocusFlags, FocusHead, FocusBar, FocusStatusBar, FocusKeys, FocusListCard), focus/hooks/useFocusQuestion.js (a decision opens the next question), focus/hooks/usePrintMode.js, focus/helpers/focusKeys.js (FOCUS_KEYS, the ? list, and guardedHotkeys); hooks/useReviewPage.js (one hook for both views: the items, the handlers, useRemovedItems' rule); hooks/useReviewAddress.js (view, setView, question, openQuestion); components/ReviewItem.jsx.
+- The compare card's own pieces, to reuse rather than redraw: components/import-review-card/CompareCard.jsx, components/CompareBlocks.jsx, CompareActions.jsx, CompareViewToggle.jsx, AnswerCheckLine.jsx, DiffLine.jsx, MathDiff.jsx, SmallSegmented.jsx; hooks/useCompareChoices.js, useCompareView.js; helpers/compareFields.js, textDiff.js; and print/helpers/printFields.js (compareRowBands for a block's slice).
+
+Where things stand.
+- Branch pdf-review-round-6-2026-12 in qbank-admin, qbank-api and the root, each in its own folder (no worktrees). Phases 0 to 3 are done. Nothing is pushed, and nothing is to be pushed.
+- The stack is at http://127.0.0.1:8080 (use 127.0.0.1, not localhost; superadmin / ChangeMe123!). Its web is built from the branch with Phase 3. Imports: 233/2023, 6b2780fe8c10a352b75e05cb, compare, made before Phase 1 so without field boxes (every compare question there opens with the whole print beside its blocks); 085/2026 "VFA (round 6 walk)", 6b283ae1307edd18e4cf28dd, ordinary with boxes (97 pending); 120/2025, 6b18048ae56743d73d35de4c, 21 pending with no answer marked. A compare block's slice of the print (a compare import with boxes) has no import on the stack: check it as built, or ask the owner before reading a paper again in compare mode (a paid read).
+- Correct writes the print's version into the bank's published question (its id kept) until Undo puts the bank's back; Keep the bank's changes nothing in the bank. Decide on 233/2023 only as the walk needs, and put every decision back (Undo on the Corrected and Kept rows), as Phase 2's walk did.
+- Tools in scratchpads/pdf-review-round-6/tools/: phase3-walk.mjs (makes a vendor admin over the API and removes it; decides with keys and puts back; an API sweep after as a safety net) and phase3-shots.mjs (BASE=http://127.0.0.1:8080 ROUTE=0 for the stack's own web; default BASE is a dev server on 5199, `pnpm exec vite --port 5199 --strictPort --host 127.0.0.1`, with its localhost:5000 calls routed to the stack); phase2-walk.mjs for the List. The admin's Black is psc-admin-preferences with version 7; the view kept is psc-admin-pdf-review-view, how the print is drawn psc-admin-pdf-focus-print.
+- In Black the Focus window keeps the title bar blue and the rest is the app's Black (word-theme.css's light-only layer is keyed to :not(.dark)).
+
+What Phase 4 builds (qbank-admin only; no API change), as the roadmap lists it.
+- A compare question in Focus's own way (board W): only the fields that differ, one block each (its slice of the print where the item has boxes, the bank's line over the print's, Bank | Print), on useCompareChoices with the whole-field and word-by-word picks and maths as MathDiff; Lines and Diff (Lines first, R6-P8) on the bar; the same and minor rows folded; AnswerCheckLine; the whole print at the side (board W's right column, with the fields that differ outlined). Draw it in Focus's frame (the head, FocusFlags, Details, FocusBar), not as the List card, and let drawsOwn hand compare questions to it.
+- Keep the bank's and Correct (n) on the bar (CompareActions with their keys, as CardActions took `keys` in Phase 3), and the compare keys (R6-P9): ↑ and ↓ between the fields that differ, B and P for the bank's or the print's on the field in view, K keeps, C corrects. Add them to FOCUS_KEYS, only once they work. Keys stay off while typing and with a dialog or menu open (guardedHotkeys).
+- Corrected and Kept, Skipped and Failed, and the decided segments stay the List's card in Focus until Phase 5.
+
+Checks: pnpm check:copy, lint, build and check:drift (CONFIG_URL=http://127.0.0.1:8080/api/config) in qbank-admin; a walk on 233/2023 at 1280, 1440 and 1920, Light and Black, that decides its Differs segment in Focus with every pick the compare card offers today (whole field, word by word, maths, Keep the bank's, Correct) and puts every decision back; rerun phase3-walk.mjs (Focus for ordinary questions unchanged) and phase2-walk.mjs (the List unchanged).
+
+Docs in the same change: docs/features/pdf-extractor.md, docs/arch/08-layout-navigation.md (the Focus window section), docs/arch/11-shared-atoms-manifest.md for anything shared beyond the page, and the roadmap's Phase 4 boxes and status header (and the root CLAUDE.md's round 6 line).
+
+Then rebuild the stack's web and show me the result, before anything is committed.
+- cd qbank-deploy && ./scripts/local.sh up -d --build --no-deps web  (through local.sh, and --no-deps so the api keeps its settings).
+- Show me screenshots of Focus on 233/2023 at 1280, 1440 and 1920 in Light and Black: a question with one differing field, one with two or more, Diff with a word picked, and the ? list with the compare keys.
+
+Finish by reporting what was built and what the checks said, and write the handover prompt for Phase 5 into the root's docs/roadmaps/handover/ and into your reply. Then stop: do not start Phase 5. Commit only when I say so, staging the phase's files by name (never git add -A), one commit a repo. I will look at the stack and confirm before the next phase, which runs in a new session.
+```
