@@ -1,0 +1,31 @@
+# Handover: PDF extractor review, round 6, after Phase 5
+
+Phase 5 (the rest in Focus, and the keys in the List, `qbank-admin`, board Y) was built on 2026-12-21 on the branch `pdf-review-round-6-2026-12`. On the stack's rebuilt `web`, every segment of both import modes opens in Focus's own way with its actions and keys, and the List takes the same keys on the card under the pointer; the Phase 5 walk passed 108 of 108, and Phases 2, 3 and 4's walks passed again, 67, 77 and 55. Committed on the owner's word (`qbank-admin` 82ea988c).
+
+The prompt to paste into the next session:
+
+```
+Do Phase 6 of the PDF extractor review's round 6 (a faster review page), and only Phase 6: the walk and the measure.
+
+Read these first; the repo files are the authority:
+- The roadmap, qbank-admin/docs/roadmaps/pdf-extractor-review-round-6.md: the status header, the decisions R6-1 to R6-4, the picks R6-P1 to R6-P21, "What was measured" (the Phase 0 figures to take again), the parity list (every row, both columns), Phases 2 to 5's notes, and Phase 6 with its exit.
+- The boards on the canvas, the Round 6 row of https://claude.ai/artifact/TBpHfeu3zE3EppUPYrEN9f (U, V, W, Y, ZA, ZB), for what each row of the parity list should look like.
+- qbank-admin/CLAUDE.md, DESIGN.md §6.13, docs/arch/08-layout-navigation.md (its "Focus window" section), docs/features/pdf-extractor.md (its round 6 paragraphs, Phase 5 the last).
+- What Phase 5 built, in qbank-admin/src/pages/review/pdf/import-review/: focus/PdfImportFocusPage.jsx (`drawingOf`: FocusUnread, FocusCompare or FocusQuestion; FocusListCard is gone), focus/components/FocusUnread.jsx (Skipped, Failed, a deleted question with no draft), FocusDecision.jsx (the decided words and FocusBack, U), QuickEditBeside.jsx with focus/hooks/useRowsBesideSheet.js (the print beside each line of the writer's sheet, found by SheetField's `data-sheet-field`; one scale a question, never below 85% of the print's own size), focus/helpers/focusDecision.js (decisionOf) and focusKeys.js (FOCUS_KEYS with U, T and M; guardedHotkeys with `when`); hooks/useCardKeys.js (the List's keys on the card under the pointer, asked where the pointer last was at the moment of the key) and hooks/useQuickEditEscape.js; components/import-review-card/components/UnreadWords.jsx and helpers/unreadState.js; components/modals/ImportItemReasonModal.jsx (the reasons as a numbered list, Enter confirms).
+
+Where things stand.
+- Branch pdf-review-round-6-2026-12 in qbank-admin, qbank-api and the root, each in its own folder (no worktrees). Phases 0 to 5 are done. Nothing is pushed, and nothing is to be pushed.
+- The stack is at http://127.0.0.1:8080 (use 127.0.0.1, not localhost; superadmin / ChangeMe123!). Its web is built from the branch with Phase 5, its api from Phase 1. Imports: 085/2026 "VFA (round 6 walk)", 6b283ae1307edd18e4cf28dd, ordinary with boxes (80 pending, 17 accepted, 3 skipped); 120/2025, 6b18048ae56743d73d35de4c, pending with no answer marked and Skipped Q31 (a diagram, so Retry and Add manually apply); 066/2026, 6b180c10456d636630e8ab18, two rejected; 233/2023, 6b2780fe8c10a352b75e05cb, compare, no boxes (97 waiting, 3 skipped); a second 233/2023, 6b27ab690717e18cae637993, with Corrected and Kept questions. The 17 accepted on 085/2026 (Q1 to Q17, at 13:19 on 2026-12-21, by the superadmin) were there before Phase 5 and are not the walks' to undo; ask the owner whether they are theirs. No import on the stack has a Failed question; check Failed as built, or ask the owner before anything that would make one. Retry with a note is a paid read: ask before pressing it for real.
+- Decide only as the walk needs and put every decision back (U in Focus or on the List's row), with an API sweep that leaves alone what was decided before the walk. On 233/2023, Correct writes the print's version into the bank until Undo puts it back: read each corrected question back from the bank, as phase4-walk.mjs and phase5-walk.mjs do.
+- Tools in scratchpads/pdf-review-round-6/tools/: phase5-walk.mjs (every segment in Focus and the List's keys; its List steps point at a card again after lazy pictures settle, since a key acts on whatever is under the pointer when it is pressed), phase4-walk.mjs, phase3-walk.mjs (makes a vendor admin over the API and removes it), phase2-walk.mjs (the List), phase5-shots.mjs (pictures and contact sheets), app-measure.mjs (Phase 0's figures, reads only). BASE=http://127.0.0.1:8080 ROUTE=0 for the stack's own web; the default BASE is a dev server on 5199 (`pnpm exec vite --port 5199 --strictPort --host 127.0.0.1` in qbank-admin), its localhost:5000 calls routed to the stack. The admin's Black is psc-admin-preferences with version 7; the view kept is psc-admin-pdf-review-view, how the print is drawn psc-admin-pdf-focus-print, Lines or Diff qf.pdf-compare.view.
+- Lint has 9 old warnings, none from round 6.
+
+What Phase 6 does, as the roadmap lists it (no new feature; a fault found is reported and fixed only on the owner's word).
+- The parity list walked row by row in both views, as the superadmin and as a vendor admin with question:import (made for the walk over the API and removed), on an ordinary and a compare import, with the `pdf-question-import` flag on and off (off: the pages answer as the flag says; put it back on).
+- The Phase 0 figures taken again with app-measure.mjs (room for the page, where the first card starts, the card, the crop drawn, at 1280, 1440 and 1920), beside Phase 0's table; and a timed pass for the owner on one paper, before (the List as it was) against after (Focus), which the owner does by hand: prepare it and ask.
+- pnpm check:copy, check:drift (CONFIG_URL=http://127.0.0.1:8080/api/config), lint and build in qbank-admin; the API's build and its free checks (pdf:probe over the 54 papers, 5,400 of 5,400); the roadmap's status and Phase 6 boxes, the feature doc, the root CLAUDE.md paragraph.
+
+Then show me the result: the parity list ticked with what each row was checked on, the before and after figures, and anything that failed.
+
+Finish by reporting what was done and what the checks said. Then stop. Commit only when I say so, staging the phase's files by name (never git add -A), one commit a repo. The merge into the trunks is my word, after the round is complete.
+```
