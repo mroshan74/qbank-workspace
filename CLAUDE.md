@@ -326,13 +326,13 @@ It also touches `qbank-api` (Phase 1: each field's box kept on a new import's qu
 - Medium belongs to the question, never the paper (D2). General English stays in English through an API rule from the shared bank's own split, a subject held 99% or more in one medium (D8, D15; 95% would have caught Geography, Current Affairs and Social Welfare).
 - Add questions becomes a full window in the editor's Word blue. It has a source rail, Find then Review (picks numbered as they land, drag to reorder), and Build from rules as Rules then Preview, with Draw again per rule and a source choice for a customer (closing the 2026-11 editor roadmap's last box).
 
-It also touches `qbank-api` (Phase 1: `medium` and `organizationScope` on `generate` and `sample-questions`, the language rule, `POST /exam-papers/pool-counts`; decision [0099](qbank-api/doc/decisions/0099-paper-builder-medium-and-source.md); built 2026-12-22, `probe:paper-builder-medium` 53 of 53, isolation 396 of 396, awaiting the commit word). Phase 0 complete 2026-12-22:
+It also touches `qbank-api` (Phase 1: `medium` and `organizationScope` on `generate` and `sample-questions`, the language rule, `POST /exam-papers/pool-counts`; decision [0099](qbank-api/doc/decisions/0099-paper-builder-medium-and-source.md); committed 2026-12-22, `probe:paper-builder-medium` 53 of 53, isolation 396 of 396). Boards A and E round 2 confirmed the same day (D19: nothing beside Questions in), and **Phase 2 (the admin's New paper, one flat dialog) built the same day** (D20: a row stops at the smaller of the bank and 200; the walk 63 of 63 as three roles), awaiting the commit word. Phase 0 complete 2026-12-22:
 - the web research
 - the built screens measured
 - boards A to G on the canvas (https://claude.ai/artifact/8eTyC2ye4sRsYQcLxr5YbP), approved as drawn
 - the picks D6 to D13, all as recommended
 
-Next, boards A and E round 2 (D16 to D18), then Phase 2. One phase at a time, each committed on the owner's word; nothing pushed; deploy the API before the admin.
+Next, Phase 3 (the Add questions window, Find and Review). One phase at a time, each committed on the owner's word; nothing pushed; deploy the API before the admin.
 
 **App audit and cleanup** (the owner, 2026-12-11: the whole admin app and its API checked for contradictory, odd and dead features and POC leftovers, against comparable products; no code changed until each part is briefed and discussed) is owned by `qbank-admin`: [qbank-admin/docs/roadmaps/app-audit-cleanup-2026-12.md](qbank-admin/docs/roadmaps/app-audit-cleanup-2026-12.md), on the branch `app-audit-cleanup-2026-12` in `qbank-admin`, `qbank-api` and here (and in `qbank-learner` and `qbank-writer` for Phase 1's drift manifests only). Its findings are the roadmap's appendix, and every API removal was checked against all seven repos (its Cross-repo impact table). The owner's decisions:
 - **D1:** Settings › Platform › Paper exports' licence notice, which nothing prints today, becomes the notice a new organization starts from.
