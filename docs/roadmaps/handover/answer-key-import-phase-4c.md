@@ -7,7 +7,8 @@ Written 2026-12-24, at the end of Phase 4b. Roadmap: `qbank-api/doc/roadmaps/ans
 - **Committed on the branch `answer-key-import-2026-12`:**
   - Phases 0 to 3 as their handovers say
   - Phase 4a: `qbank-api` `466b02b`, `qbank-admin` `961c6474`, root `4f2bd9c`
-- **Phase 4b (the import's review) is built.** Its commits are on the owner's word.
+- **Phase 4b (the import's review) is committed:** `qbank-api` `2c1766b`, `qbank-admin` `b604ff02`, root `74d0428`.
+- **Phase 4b2 (one key at a time, Remove keys, drafts only; decision 0101 D10) is committed** (api `6f1f52a`, admin `04d5b75d`). For 4c it means: a key's check exists only on a draft paper (a published one is reopened first), Remove keys cancels an open key's check, and a key's `status` may be `removed`.
 - **What Phase 4b built:**
   - In `qbank-admin`, under `src/pages/review/pdf/import-review/`:
     - the head's key pill (`helpers/reviewKey.js`) and Add official answer key
