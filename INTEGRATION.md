@@ -223,7 +223,7 @@ Answer these in the feature's roadmap or PR before writing code:
 
 ## QFoundry credit contract (0098)
 
-**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: Phases 1 and 2 built (2026-12-26).** The setting, the override, the organization read, the resolver and the enums exist in `qbank-api`, and every paper PDF it draws ends with the credit (`probe:qfoundry-credit` 106 of 106); the admin's screens (Phases 3 and 4) do not exist yet.
+**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: Phases 1 to 3 built (2026-12-26).** The setting, the override, the organization read, the resolver and the enums exist in `qbank-api`, every paper PDF it draws ends with the credit, and the admin has Settings › Platform › QFoundry credit (`probe:qfoundry-credit` 111 of 111); the admin's drawer, Plan and usage and Download menu lines (Phase 4) do not exist yet.
 
 **What the paper carries.**
 - **Where it goes.** The credit is the last thing in the file: never on the cover, between questions or before the key.
@@ -240,13 +240,14 @@ Answer these in the feature's roadmap or PR before writing code:
 - **One organization set apart.** `Organization.qfoundryCredit` is `foot`, `page`, `off`, or `null` to follow the plan. It is written through `PATCH /organizations/:id` under `organization:manage-licence` (the plan's gate). A `community` organization and the System organization are refused. **A plan change clears it** (P1-2), so the organization follows its new plan; a seat change keeps it.
 
 **The four seams.**
-- **Enums.** `qfoundryCreditFormat` (`foot`, `page`, `off`) and `qfoundryCreditSource` (`plan`, `override`, `locked`, what the organization read's `source` holds) on `/api/config`. Both are listed as back office only in the learner's and writer's drift manifests (Phase 1, done) and mirrored in the admin's `src/lib/enums.js` in Phase 3; until then the admin's `check:drift` names them.
+- **Enums.** `qfoundryCreditFormat` (`foot`, `page`, `off`) and `qfoundryCreditSource` (`plan`, `override`, `locked`, what the organization read's `source` holds) on `/api/config`. Both are listed as back office only in the learner's and writer's drift manifests and mirrored in the admin's `src/lib/enums.js` (`QFOUNDRY_CREDIT_FORMAT`, `QFOUNDRY_CREDIT_SOURCE`; labels `QFOUNDRY_CREDIT_FORMAT_OPTIONS` in `src/lib/options.js`).
 - **Permissions.** No new permission. The setting is `@Roles(superadmin)` like `paper-export` (0036), and the override is `organization:manage-licence`.
 - **Endpoints.**
 
   | Route | Gate | What it is |
   |---|---|---|
   | `GET` / `PUT /app-settings/qfoundry-credit` | `@Roles(superadmin)`, reading too | The superadmin's one setting: the format per plan, the words, the contacts with the WhatsApp message. `community` is fixed at `foot`, and sending a format for it (or the scan code, which went in Phase 2) is refused |
+  | `POST /app-settings/qfoundry-credit/sample` | `@Roles(superadmin)` | The unsaved setting drawn on a made-up paper, a 3-page PDF (the key with the strip, the page of its own, the phone page); nothing recorded. The admin's Download a sample (Phase 3) |
   | `PATCH /organizations/:id` | `organization:manage-licence` | Gains `qfoundryCredit` (a format or `null`) |
   | `GET /organizations/:id` and the list | as today | Gain `qfoundryCredit: { format, source, override }`, where `source` is `plan`, `override` or `locked` |
   | `GET /papers/:id/render-document` | as today | Gains `qfoundryCredit` (built in Phase 2): the owner's credit with its words and links, or `null`. The learner app ignores it; the server draws from it |
