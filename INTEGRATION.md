@@ -2,7 +2,7 @@
 
 **This is the single source of truth for the seams between the repos.** The root `AGENTS.md`/`CLAUDE.md` and every sub-project "Sibling project" section link here. When a change spans a frontend and the backend, read this file first.
 
-**One API, three app frontends, and a static marketing site.** They serve different audiences and are never interchangeable:
+**One API, three app frontends, and a marketing site** (which calls no API today, and two public routes only from Phase 5 of its rework: [contract](#public-prices-and-enquiries-contract-0104)). They serve different audiences and are never interchangeable:
 
 | Repo | Role | Stack | Governs itself via |
 |------|------|-------|--------------------|
@@ -44,7 +44,9 @@ development (cross-origin)
 
 production (same-origin per host — four hostnames, four certificates)
   browser ──HTTPS──▶ traefik ──┬─ Host(HOMEPAGE_HOST) qfoundry.in (+ www. ──301──▶ apex)
-                               │    homepage (nginx) ── marketing site, static, no /api
+                               │    homepage (nginx) ── marketing site, no session, no /api yet
+                               │          (from Phase 5 of its rework: two public /api
+                               │          addresses, every other one a 404; see 0104)
                                │
                                ├─ Host(ADMIN_HOST)   studio.qfoundry.in
                                │    web (nginx) ── admin SPA
@@ -763,9 +765,41 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 - **Endpoint seam (built, Phase 1).** All `@Roles(superadmin)`. Amounts in rupees; a renewal row carries `dueInDays` and the organization's `lastPayment`. `revenueYear` (`fy`, `calendar`) is on `/api/config`. `GET /subscriptions/summary?year=fy|calendar` (the figures, plus the renewal and at-risk rows with each organization's last payment, for Renew); `GET /subscriptions/entries?from&to&organizationId&kind&includeVoided&page&limit`; `GET /subscriptions/entries/export?from&to` (CSV). A customer owner gets 403 from all three.
 - **The year.** `fy` (April to March, the default) or `calendar`; the export follows it.
 - **A manual payment needs an amount and a reference** (owner, 2026-11-24; 0082 R7 amended): `POST /organizations/:id/subscription/entries` with `kind: payment` refuses either missing with a 400, and the admin's form marks every field required but the note.
-- **The price list (Phase 4).** `GET /app-settings/plan-prices` (anyone signed in) and `PUT` (`@Roles(superadmin)`): `{ data: { <licence>: { monthlyRupees, annualRupees } }, effective: { <licence>: { monthly, annual } } }`. A yearly price left unset is ten months; a monthly `null` is a plan priced by conversation. The admin fills a first payment from `effective` and does that one multiplication (price × periods); it is a hint, and the ledger keeps what was received. `qbank-homepage`'s `plans.js` is a second, static copy: **a change of price is made in both.**
+- **The price list (Phase 4).** `GET /app-settings/plan-prices` (anyone signed in) and `PUT` (`@Roles(superadmin)`): `{ data: { <licence>: { monthlyRupees, annualRupees } }, effective: { <licence>: { monthly, annual } } }`. A yearly price left unset is ten months; a monthly `null` is a plan priced by conversation. The admin fills a first payment from `effective` and does that one multiplication (price × periods); it is a hint, and the ledger keeps what was received. `qbank-homepage`'s `plans.js` is a second, typed copy: **a change of price is made in both until Phase 5 of the homepage rework**, when the site reads the API instead ([0104](#public-prices-and-enquiries-contract-0104)).
 - **Copy seam.** Collected and MRR are named apart on screen; "N payments have no amount" when some do. No em dashes.
 - **Deploy order.** The API first, then the admin.
+
+## Public prices and enquiries contract (0104)
+
+**Status: written 2026-12-26, nothing built.** The homepage calls no API until Phase 5 of its rework. Roadmap [qbank-homepage/docs/roadmaps/homepage-rework-2026-12.md](qbank-homepage/docs/roadmaps/homepage-rework-2026-12.md), decision [0104](qbank-api/doc/decisions/0104-public-prices-and-enquiries.md). Phase 2 is the API (and one line in `qbank-deploy`), 3 the admin, 5 the homepage and its nginx.
+
+- **What it is.** The homepage reads its prices from the API, so a price or a named offer is changed once, in Studio. A visitor asks for a demo through a form; the request is saved with the price they were shown, listed in Studio for the superadmin, and the owner's Telegram says that one came in.
+- **The one rule.** **The homepage reaches two public routes and nothing else.** It holds no session, reads no other route, and every page still opens with the API down. A third route is a new decision.
+- **Endpoint seam, public (Phase 2).** Open to anyone, under `/api/public/`, which holds nothing else.
+  - `GET /public/plan-prices` → `{ periodId, plans: { <licence>: { monthly, annual } }, offer: null | { name, lastDay, plans: { <licence>: { monthly?, annual? } } } }`. Rupees; `null` is a plan priced by conversation. The browser may keep it for 5 minutes, or less when an offer ends sooner. No history, and nobody's name.
+  - `POST /public/enquiries` `{ name, phone, runs, note?, page, plan?, periodId }`, plus one hidden field that only a bot fills. The reply is always the same, whether or not the number is known. A limit of its own per address.
+- **Endpoint seam, staff (Phase 2; used by the admin in Phase 3).** List by status with counts, change a status, delete one, and the requests and customers of each price period. `GET` and `PUT /app-settings/plan-prices` stay; both gain the offer. Phase 2 writes the final paths and shapes here.
+- **The price is the server's.** The form sends the id of the price period it showed, never a figure. An id is taken for up to a day after its period ended; an older or unknown one is recorded as the price showing now, and the request still goes through.
+- **An offer** has a name, a last day (Indian time, that day included), and a monthly price, a yearly price or both for each plan it covers, each below the list price. A yearly price left out stays at its normal figure. Everyone sees the same price. In Studio it pre-fills a first payment while it runs; Renew still copies the last payment.
+- **One row a number while it is New.** Asking again updates that row and sends no second alert. Once it has moved on, the next request is a new row.
+- **Enum seam (Phase 2).** Two, on `/api/config`: what they run (a coaching centre, a channel, a study group, something else) and the status (New, Contacted, Customer, Closed). The admin mirrors both in Phase 3; the learner and the writer list them as back office only. **The homepage does not read `/api/config`:** its form keeps its own copy of the first list, so a change to it is made in the API, the admin and the homepage together.
+- **Permission seam.** None new. Every staff route is `@Roles(superadmin)`, like Revenue. An enquiry belongs to QFoundry and to no organization, so no customer and no vendor admin sees one. It is not a lead (0061), and the two never share a collection or a page.
+- **Proxy seam (Phase 5).** The homepage's `nginx.conf`, and its `vite.config.js` in development, pass on exactly those two addresses. Every other `/api/` address keeps its 404 there. The calls are same-origin, so `CLIENT_URL` still never names the homepage.
+- **Alert seam.** The ops bot says that a request came in, from which page and plan, with a link to Studio. Never the name, number, note or what they run: 0075's rule that nothing personal is sent has no exception. It is sent after the row is saved and never waited for, with an hourly allowance of its own. The link needs `STUDIO_APP_URL`, which the compose files set from `ADMIN_HOST`; no new key in the server's `.env`.
+- **How long one is kept.** A Closed one is deleted 12 months after it was closed. New, Contacted and Customer stay until deleted by hand. The homepage's privacy policy says so in the same change that switches the form on.
+- **Copy seam.** No em dashes, on the site or in an exception message. An old price is never shown as today's: when the prices can't be read, the page says "Ask for today's price". "2 months free" beside Yearly shows only while it is true against the monthly price on the page.
+- **Deploy order.** The API, then the admin, then the homepage. Until the homepage's Phase 5 is out, a change of price is still made in both Studio and `plans.js`, and an offer saved in Studio is not on the site.
+
+### Before building a feature that touches the homepage's data or an enquiry
+
+1. Does the homepage need a third route, a session, or anything about a signed-in person? That is a new decision, not an addition to this one.
+2. Does the page still open, and say what to do, with the API stopped?
+3. Does anything from the form reach a log line, a Telegram message or an address bar? It must not.
+4. Does the browser send a price? It sends the period's id only.
+5. Does a new field about the person change what the privacy policy says? Change both together.
+6. Is a new staff route `@Roles(superadmin)`, and is it in `check:isolation` and `probe:enquiries`?
+
+---
 
 ## PDF import contract (0088)
 
@@ -1563,16 +1597,16 @@ Production runs on MongoDB Atlas and has no `mongo` container, so `down -v` clea
 
 ### Four frontends, four origins
 
-Each frontend is its own compose service, its own image, and its own Traefik router. The API container is routed by none of them and publishes no host port — the three app nginx tiers reach it over the internal network; the homepage never calls it.
+Each frontend is its own compose service, its own image, and its own Traefik router. The API container is routed by none of them and publishes no host port — the three app nginx tiers reach it over the internal network. The homepage does not call it today; from Phase 5 of its rework its nginx passes on two public addresses and nothing else ([0104](#public-prices-and-enquiries-contract-0104)).
 
 | Repo | Service | Image | Host | Deploy |
 |---|---|---|---|---|
-| `qbank-homepage` | `homepage` | `ghcr.io/mroshan74/qbank-homepage` | `qfoundry.in` (`HOMEPAGE_HOST`; `www.` redirects to it) | push to **`main`** → `deploy.sh homepage <sha>` (probed at `/healthz`, it has no `/api`) |
+| `qbank-homepage` | `homepage` | `ghcr.io/mroshan74/qbank-homepage` | `qfoundry.in` (`HOMEPAGE_HOST`; `www.` redirects to it) | push to **`main`** → `deploy.sh homepage <sha>` (probed at `/healthz`, which never depends on the API) |
 | `qbank-admin` | `web` | `ghcr.io/mroshan74/qbank-admin` | `studio.qfoundry.in` (`ADMIN_HOST`) | push to `master` → `deploy.sh web <sha>` |
 | `qbank-learner` | `learner` | `ghcr.io/mroshan74/qbank-learner` | `prep.qfoundry.in` (`LEARNER_HOST`) | push to **`main`** → `deploy.sh learner <sha>` |
 | `qbank-writer` | `writer` | `ghcr.io/mroshan74/qbank-writer` | `writer.qfoundry.in` (`WRITER_HOST`) | push to **`main`** → `deploy.sh writer <sha>` |
 
-> **Adding a tier touches every deploy once.** `deploy.sh` pulls the deploy repo and checks the server's `.env` against `.env.example`, which names three keys per tier (`WRITER_HOST`/`TAG`/`IMAGE`, `HOMEPAGE_HOST`/`TAG`/`IMAGE`). Until they are in the server's `.env`, **every** service's deploy stops at that check. Add them (and the DNS records) before the deploy repo's commit reaches the server: [qbank-deploy/QUICKSTART.md → Adding a frontend tier](qbank-deploy/QUICKSTART.md#adding-a-frontend-tier-to-a-running-server). `CLIENT_URL` lists the three app origins only; the homepage makes no API call.
+> **Adding a tier touches every deploy once.** `deploy.sh` pulls the deploy repo and checks the server's `.env` against `.env.example`, which names three keys per tier (`WRITER_HOST`/`TAG`/`IMAGE`, `HOMEPAGE_HOST`/`TAG`/`IMAGE`). Until they are in the server's `.env`, **every** service's deploy stops at that check. Add them (and the DNS records) before the deploy repo's commit reaches the server: [qbank-deploy/QUICKSTART.md → Adding a frontend tier](qbank-deploy/QUICKSTART.md#adding-a-frontend-tier-to-a-running-server). `CLIENT_URL` lists the three app origins only. The homepage is never in it: it makes no API call today, and from Phase 5 of its rework its two calls are same-origin, through its own nginx.
 
 **Two SPAs cannot both own `/` behind one origin** — that is why this is a second hostname rather than a path prefix. A prefix (`/app/`) would have needed a matching Vite `base`, a router `basename`, and a shift in every absolute asset path including `/fonts/…`. The rejected alternative is recorded in [qbank-learner/docs/todos/client-deployment-gaps.md](qbank-learner/docs/todos/client-deployment-gaps.md).
 
