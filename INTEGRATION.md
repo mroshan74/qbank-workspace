@@ -369,6 +369,7 @@ One route family sits **outside** the papers-first contract above, on purpose. D
 - **Scope.** Every one of them filters like the trace lookup, `scopedListFilter(..., { includeSystem: false, scope })`: a tenant sees its own papers' downloads and its own writers; the vendor sees the System organization's, learner downloads included. The admin always sends `organizationScope=own`.
 - **Enum seam.** One new enum, `activityBucket` (`day`, `week`, `month`), on `/api/config` and mirrored in the admin's `enums.js` with `check:drift`. Buckets are cut on the server by `$dateTrunc` in the IANA `tz` the client names, `to` exclusive, weeks from Monday; the series is sparse and the client zero-fills in the same zone. `$dateTrunc` needs MongoDB 5.0 or later.
 - **Endpoint seam.** Every download read, the per-paper list and the lookup included, answers an enriched row: `paper { id, examName, paperCode, examType, status, isDeleted }` and `downloader { id, name, isStaff }` beside the flat `downloadedBy` string the dialog reads today. Additive, so an old admin keeps working. Admin side: `apiPaths` + `examPapersApi.js` + `analyticsApi.js`.
+- **Download history is the organization's own choice (decision [0102](qbank-api/doc/decisions/0102-organization-download-history.md), 2026-12-26).** `downloadHistory` on `GET /organizations/me`, `false` until the owner or a manager switches it on (`PATCH /organizations/:id`, `organization:update`); always `true` for the System organization. Off: `GET /exam-papers/downloads`, `/exam-papers/:id/downloads` and `/exam-papers/downloads/lookup` answer **403**, and the summary, `downloadsThisPeriod` and the usage history (the vendor's view of it too) count **learners' copies only**. On: everything as described here, copies taken while it was off included. Every copy is recorded with its trace code either way. The admin asks one hook, `useDownloadHistoryAccess`, for the menu, the route, the links and Paper Builder's entries, and says "By learners" on a figure that leaves staff out. Deploy the API first: an admin without the field reads it as off.
 - **Copy.** The admin's new pages are **Analytics** (the sidebar group), **Overview**, **Download history**, **Question activity** and **Question bank** (the former `/ai/analytics`, which redirects). A non-staff downloader prints as **Learner**.
 - **Deploy order.** The API first: everything is additive and an old admin ignores the new fields. The new admin calls routes the old API lacks.
 - **One stamp changed.** The seeder's `bulkUpsert` now writes `createdByRole: system` on every row whoever runs the import, so question activity counts people's additions and not the corpus. Insert-only: a database seeded before this keeps its seed rows as `admin` until reseeded. No frontend reads the value for anything but a fallback label.
@@ -1020,7 +1021,8 @@ shipped:
 2. **Permission** — `exam-paper:download-audit` was added to the exam-paper
    group in `src/common/permissions.ts` and mirrored in the frontend registry. It
    gates **Download history**: the Analytics page and Paper Builder's per-paper
-   dialog (off Exam Papers since the admin cleanup, 2026-12-26).
+   dialog (off Exam Papers since the admin cleanup, 2026-12-26), and for a
+   customer only once its organization has switched it on (decision 0102).
 3. **Endpoints** — four new routes:
    - `POST /api/exam-papers/sample-questions` — shared sampling endpoint used by
      Paper Builder's generate flow and the editor's Auto Builder modal.
