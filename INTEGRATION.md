@@ -223,7 +223,7 @@ Answer these in the feature's roadmap or PR before writing code:
 
 ## QFoundry credit contract (0098)
 
-**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: decided, not built.** Phase 0 (these docs) is done, and nothing below exists in code yet.
+**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: Phase 1 built (2026-12-26), nothing drawn yet.** The setting, the override, the organization read, the resolver and the enums exist in `qbank-api` (`probe:qfoundry-credit` 73 of 73); the paper PDF (Phase 2) and the admin's screens (Phases 3 and 4) do not. Until Phase 2, a `community` paper carries neither the old line nor the credit.
 
 **What the paper carries.**
 - **Where it goes.** The credit is the last thing in the file: never on the cover, between questions or before the key.
@@ -234,18 +234,18 @@ Answer these in the feature's roadmap or PR before writing code:
 - **The scan code** opens a WhatsApp chat with "Hi, I saw QFoundry on paper {paperCode}." filled in. It carries the **paper's** code and never the reader's trace code, so every reader of a paper still gets the one clean file of the [Paper PDF contract](#paper-pdf-contract-0095). **Until WhatsApp is switched on in the setting, no scan code is drawn** (0098 D11: the number is the owner's to confirm).
 
 **Who carries it.**
-- **The plans.** `community` always (at the foot; this replaces its old attribution line in the licence notice). `creator` by default. `standard` and `commercial` not. The System organization's own papers by default.
+- **The plans.** `community` always (at the foot; this replaces its old attribution line in the licence notice, while its Telegram posts keep that line, P1-1). `creator` by default. `standard` and `commercial` not. The System organization's own papers by default.
 - **The paper owner's plan decides, never the viewer's**, as in the [Watermark contract](#watermark-contract-0080). A customer's copy of a vendor paper follows the customer, and a learner's download follows the paper's owner.
-- **One organization set apart.** `Organization.qfoundryCredit` is `foot`, `page`, `off`, or `null` to follow the plan. It is written through `PATCH /organizations/:id` under `organization:manage-licence` (the plan's gate). A `community` organization and the System organization are refused.
+- **One organization set apart.** `Organization.qfoundryCredit` is `foot`, `page`, `off`, or `null` to follow the plan. It is written through `PATCH /organizations/:id` under `organization:manage-licence` (the plan's gate). A `community` organization and the System organization are refused. **A plan change clears it** (P1-2), so the organization follows its new plan; a seat change keeps it.
 
 **The four seams.**
-- **Enums.** `qfoundryCreditFormat` (`foot`, `page`, `off`) on `/api/config`. It is mirrored in the admin's `src/lib/enums.js` and listed as back office only in the learner's and writer's drift manifests (Phase 1).
+- **Enums.** `qfoundryCreditFormat` (`foot`, `page`, `off`) and `qfoundryCreditSource` (`plan`, `override`, `locked`, what the organization read's `source` holds) on `/api/config`. Both are listed as back office only in the learner's and writer's drift manifests (Phase 1, done) and mirrored in the admin's `src/lib/enums.js` in Phase 3; until then the admin's `check:drift` names them.
 - **Permissions.** No new permission. The setting is `@Roles(superadmin)` like `paper-export` (0036), and the override is `organization:manage-licence`.
 - **Endpoints.**
 
   | Route | Gate | What it is |
   |---|---|---|
-  | `GET` / `PUT /app-settings/qfoundry-credit` | `@Roles(superadmin)` | The superadmin's one setting: the format per plan, the words, the contacts, the scan code. `community` is fixed at `foot` |
+  | `GET` / `PUT /app-settings/qfoundry-credit` | `@Roles(superadmin)`, reading too | The superadmin's one setting: the format per plan, the words, the contacts, the scan code. `community` is fixed at `foot`, and sending a format for it is refused |
   | `PATCH /organizations/:id` | `organization:manage-licence` | Gains `qfoundryCredit` (a format or `null`) |
   | `GET /organizations/:id` and the list | as today | Gain `qfoundryCredit: { format, source, override }`, where `source` is `plan`, `override` or `locked` |
   | `GET /exam-papers/:id/editor-document` | as today | Gains the paper owner's resolved credit, for the Download menu's line |
