@@ -1019,7 +1019,8 @@ shipped:
    `GET /api/config` and mirrored in the frontend as `PAPER_EXPORT_MODE`.
 2. **Permission** — `exam-paper:download-audit` was added to the exam-paper
    group in `src/common/permissions.ts` and mirrored in the frontend registry. It
-   gates the **Download history** section in the exam-paper detail drawer.
+   gates **Download history**: the Analytics page and Paper Builder's per-paper
+   dialog (off Exam Papers since the admin cleanup, 2026-12-26).
 3. **Endpoints** — four new routes:
    - `POST /api/exam-papers/sample-questions` — shared sampling endpoint used by
      Paper Builder's generate flow and the editor's Auto Builder modal.
