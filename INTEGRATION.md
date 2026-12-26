@@ -223,15 +223,16 @@ Answer these in the feature's roadmap or PR before writing code:
 
 ## QFoundry credit contract (0098)
 
-**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: Phase 1 built (2026-12-26), nothing drawn yet.** The setting, the override, the organization read, the resolver and the enums exist in `qbank-api` (`probe:qfoundry-credit` 73 of 73); the paper PDF (Phase 2) and the admin's screens (Phases 3 and 4) do not. Until Phase 2, a `community` paper carries neither the old line nor the credit.
+**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: Phases 1 and 2 built (2026-12-26).** The setting, the override, the organization read, the resolver and the enums exist in `qbank-api`, and every paper PDF it draws ends with the credit (`probe:qfoundry-credit` 106 of 106); the admin's screens (Phases 3 and 4) do not exist yet.
 
 **What the paper carries.**
 - **Where it goes.** The credit is the last thing in the file: never on the cover, between questions or before the key.
-- **Its size.** A strip about 72 pt tall at the foot of the last page, inside its margins. A page of its own follows only when the strip does not fit.
+- **Its size.** A strip about 60 pt tall at the foot of the last page, inside its margins (the answer key's, lined up with its table). A page of its own follows only when the strip does not fit, or when the format is "A page of its own".
 - **Its look.** Black ink, one rule and no fill. It is labelled "About QFoundry", and the page of its own also says "Not part of the exam".
-- **A bundle** ends with one credit.
-- **The phone edition** has tappable lines (WhatsApp, call, email, web) and no scan code.
-- **The scan code** opens a WhatsApp chat with "Hi, I saw QFoundry on paper {paperCode}." filled in. It carries the **paper's** code and never the reader's trace code, so every reader of a paper still gets the one clean file of the [Paper PDF contract](#paper-pdf-contract-0095). **Until WhatsApp is switched on in the setting, no scan code is drawn** (0098 D11: the number is the owner's to confirm).
+- **A bundle** draws its papers without theirs and ends with one page of its own, when any of its papers carries one (P2-2).
+- **The page of its own takes no trace stamps** (P2-3); the strip, on a paper's own page, keeps that page's.
+- **The phone edition** is always a narrow page of its own with tappable lines (WhatsApp, call, email, web).
+- **No scan code** (the owner, Phase 2, P2-1): papers are read on phones, so every contact is a link instead; a scan code is a deferred to-do. **The WhatsApp line** opens a chat with "Hi, I saw QFoundry on paper {paperCode}." filled in. It carries the **paper's** code and never the reader's trace code, so every reader of a paper still gets the one clean file of the [Paper PDF contract](#paper-pdf-contract-0095). **Until WhatsApp is switched on in the setting, there is no WhatsApp line** (0098 D11: the number is the owner's to confirm).
 
 **Who carries it.**
 - **The plans.** `community` always (at the foot; this replaces its old attribution line in the licence notice, while its Telegram posts keep that line, P1-1). `creator` by default. `standard` and `commercial` not. The System organization's own papers by default.
@@ -245,22 +246,23 @@ Answer these in the feature's roadmap or PR before writing code:
 
   | Route | Gate | What it is |
   |---|---|---|
-  | `GET` / `PUT /app-settings/qfoundry-credit` | `@Roles(superadmin)`, reading too | The superadmin's one setting: the format per plan, the words, the contacts, the scan code. `community` is fixed at `foot`, and sending a format for it is refused |
+  | `GET` / `PUT /app-settings/qfoundry-credit` | `@Roles(superadmin)`, reading too | The superadmin's one setting: the format per plan, the words, the contacts with the WhatsApp message. `community` is fixed at `foot`, and sending a format for it (or the scan code, which went in Phase 2) is refused |
   | `PATCH /organizations/:id` | `organization:manage-licence` | Gains `qfoundryCredit` (a format or `null`) |
   | `GET /organizations/:id` and the list | as today | Gain `qfoundryCredit: { format, source, override }`, where `source` is `plan`, `override` or `locked` |
-  | `GET /exam-papers/:id/editor-document` | as today | Gains the paper owner's resolved credit, for the Download menu's line |
+  | `GET /papers/:id/render-document` | as today | Gains `qfoundryCredit` (built in Phase 2): the owner's credit with its words and links, or `null`. The learner app ignores it; the server draws from it |
+  | `GET /exam-papers/:id/editor-document` | as today | Gains the paper owner's resolved credit, for the Download menu's line (Phase 4) |
 
   Every way a paper's PDF leaves the product draws the credit from the paper owner's resolved settings. No route takes it from a request.
 - **Copy.** Plain English, no figures and no em dashes, written by the superadmin in Settings › Platform › QFoundry credit. The admin's copy is board G on the canvas. The API's refusals are reviewed by hand like every exception message.
 
-**Server side.** One resolver, `creditForPaper`, sits beside `licenceForPaper`. **A change to the credit's setting or to an override must change what the paper's file is named from**, as the licence does, or a kept file goes stale. `CODE_VERSION` rises once for the template.
+**Server side.** One resolver, `creditForPaper`, sits beside `licenceForPaper`, and `composeRenderDocument` puts its answer in every render document, which is what a paper's file is named from. **A change to the credit's setting, an override or a plan drops every held render document at once** (`announceEveryPaperChanged`), so the next download draws the new credit and a kept file never goes stale. `typst/credit.typ` draws it; `CODE_VERSION` is 7.
 
 **Deploy order.** The API first, then the admin. The homepage's plan wording ships with the admin. The learner and the writer only take their drift manifests.
 
 ### Before building a feature that touches the credit
 
 1. **Whose plan does it read?** The paper owner's, through `creditForPaper`, never the caller's.
-2. **Does it keep the reader out of it?** No trace code, account or number in the scan code or the message.
+2. **Does it keep the reader out of it?** No trace code, account or number in a link or the message.
 3. **Does a `community` organization still carry it,** whatever an override or a client sends?
 4. **Is it still the last thing in the file,** and only once in a bundle?
 
