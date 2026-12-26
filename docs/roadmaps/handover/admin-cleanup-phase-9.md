@@ -5,7 +5,7 @@ Paste the block below into a fresh session to start Phase 9.
 ```
 Start Phase 9 of the admin cleanup roadmap: qbank-admin/docs/roadmaps/admin-cleanup-2026-12.md, on the branch admin-cleanup-2026-12 in qbank-deploy, qbank-admin (its roadmap only) and the root.
 
-Where it stands (2026-12-27): Phases 0 to 8 are done (8: the seed files are out of git and the image, in qbank-seed-data/ beside the repos, with seed:verify, seed:pull and seed:push over the private bucket). Check git log in the four repos first: if Phase 8 is still uncommitted, ask before starting. Ask too whether the first real seed:push has been run; it is not this phase's work. The owner's picks C1 to C8 are in the roadmap; do not ask them again.
+Where it stands (2026-12-27): Phases 0 to 8 are done (8: the seed files are out of git and the image, in qbank-seed-data/ beside the repos, with seed:verify, seed:pull and seed:push over the private bucket). Check git log in the four repos first: if Phase 8 is still uncommitted, ask before starting. The seed files are in the development bucket (qfoundry-learning-dev) since 2026-12-27; the server's bucket has none yet, which is not this phase's work. The owner's picks C1 to C8 are in the roadmap; do not ask them again.
 
 Phase 9, in this order:
 - scripts/backup-db.sh: mongodump as one compressed archive to the external folder and R2 (backup/db/), keeping the last 7.
