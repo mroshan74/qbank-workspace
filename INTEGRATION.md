@@ -221,6 +221,51 @@ Answer these in the feature's roadmap or PR before writing code:
 
 ---
 
+## QFoundry credit contract (0098)
+
+**On the plans that carry it, a downloaded paper ends with a short, labelled QFoundry credit.** The decision is [0098](qbank-api/doc/decisions/0098-qfoundry-credit.md) (accepted 2026-12-26); the work is phased in [qbank-api/doc/roadmaps/qfoundry-credit.md](qbank-api/doc/roadmaps/qfoundry-credit.md), on the branch `qfoundry-credit-2026-12` in `qbank-api`, `qbank-admin` and here. The design canvas is https://claude.ai/artifact/Czm8w2M6UJFiSTgKwT2RjQ. **Status: decided, not built.** Phase 0 (these docs) is done, and nothing below exists in code yet.
+
+**What the paper carries.**
+- **Where it goes.** The credit is the last thing in the file: never on the cover, between questions or before the key.
+- **Its size.** A strip about 72 pt tall at the foot of the last page, inside its margins. A page of its own follows only when the strip does not fit.
+- **Its look.** Black ink, one rule and no fill. It is labelled "About QFoundry", and the page of its own also says "Not part of the exam".
+- **A bundle** ends with one credit.
+- **The phone edition** has tappable lines (WhatsApp, call, email, web) and no scan code.
+- **The scan code** opens a WhatsApp chat with "Hi, I saw QFoundry on paper {paperCode}." filled in. It carries the **paper's** code and never the reader's trace code, so every reader of a paper still gets the one clean file of the [Paper PDF contract](#paper-pdf-contract-0095). **Until WhatsApp is switched on in the setting, no scan code is drawn** (0098 D11: the number is the owner's to confirm).
+
+**Who carries it.**
+- **The plans.** `community` always (at the foot; this replaces its old attribution line in the licence notice). `creator` by default. `standard` and `commercial` not. The System organization's own papers by default.
+- **The paper owner's plan decides, never the viewer's**, as in the [Watermark contract](#watermark-contract-0080). A customer's copy of a vendor paper follows the customer, and a learner's download follows the paper's owner.
+- **One organization set apart.** `Organization.qfoundryCredit` is `foot`, `page`, `off`, or `null` to follow the plan. It is written through `PATCH /organizations/:id` under `organization:manage-licence` (the plan's gate). A `community` organization and the System organization are refused.
+
+**The four seams.**
+- **Enums.** `qfoundryCreditFormat` (`foot`, `page`, `off`) on `/api/config`. It is mirrored in the admin's `src/lib/enums.js` and listed as back office only in the learner's and writer's drift manifests (Phase 1).
+- **Permissions.** No new permission. The setting is `@Roles(superadmin)` like `paper-export` (0036), and the override is `organization:manage-licence`.
+- **Endpoints.**
+
+  | Route | Gate | What it is |
+  |---|---|---|
+  | `GET` / `PUT /app-settings/qfoundry-credit` | `@Roles(superadmin)` | The superadmin's one setting: the format per plan, the words, the contacts, the scan code. `community` is fixed at `foot` |
+  | `PATCH /organizations/:id` | `organization:manage-licence` | Gains `qfoundryCredit` (a format or `null`) |
+  | `GET /organizations/:id` and the list | as today | Gain `qfoundryCredit: { format, source, override }`, where `source` is `plan`, `override` or `locked` |
+  | `GET /exam-papers/:id/editor-document` | as today | Gains the paper owner's resolved credit, for the Download menu's line |
+
+  Every way a paper's PDF leaves the product draws the credit from the paper owner's resolved settings. No route takes it from a request.
+- **Copy.** Plain English, no figures and no em dashes, written by the superadmin in Settings › Platform › QFoundry credit. The admin's copy is board G on the canvas. The API's refusals are reviewed by hand like every exception message.
+
+**Server side.** One resolver, `creditForPaper`, sits beside `licenceForPaper`. **A change to the credit's setting or to an override must change what the paper's file is named from**, as the licence does, or a kept file goes stale. `CODE_VERSION` rises once for the template.
+
+**Deploy order.** The API first, then the admin. The homepage's plan wording ships with the admin. The learner and the writer only take their drift manifests.
+
+### Before building a feature that touches the credit
+
+1. **Whose plan does it read?** The paper owner's, through `creditForPaper`, never the caller's.
+2. **Does it keep the reader out of it?** No trace code, account or number in the scan code or the message.
+3. **Does a `community` organization still carry it,** whatever an override or a client sends?
+4. **Is it still the last thing in the file,** and only once in a bundle?
+
+---
+
 ## Question bank contract
 
 **Every feature that creates, lists, filters, verifies, copies or reports on questions follows these rules, in every repo.** The decisions are [0042](qbank-api/doc/decisions/0042-question-banks-and-verification-scope.md) (two banks, verification scope) and [0043](qbank-api/doc/decisions/0043-question-promotion.md) (promotion); the work is phased in [question-bank-segregation.md](qbank-api/doc/roadmaps/question-bank-segregation.md). Until a phase lands, the code may still behave the old way, so check that roadmap's status table before relying on a rule.
