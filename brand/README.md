@@ -71,6 +71,7 @@ Applying these is Phase 5 of the brand roadmap, one app at a time, and is not do
 | `in-app/logo-only-{blue,white}.png` | `qbank-writer/public/images/` | Used by `AppLogo.jsx` |
 | `social/telegram-bot-avatar-640.png` | BotFather, Edit Bot, Edit Botpic | One bot per environment |
 | `social/telegram-description-640x360.png` | BotFather, Edit Description Picture, and the Mini App photo | |
+| `social/telegram-splash-icon.svg` (or `.png`) | BotFather, Bot Settings, Configure Mini App, Configure Splash Screen | One bot per environment. Steps and colours: `qbank-deploy/README.md`, "The splash Telegram shows while the app opens". Not made by `source/build.mjs`: it is the mark as one filled path, drawn on 2026-12-26. The learner app itself stays brand free |
 | `print/qfoundry-pdf-footer.svg` | The API's PDF attribution, if it draws a mark | The watermark text `QFOUNDRY` / `qfoundry.in` is already what the apps ship |
 | `palette/brand-palette.css` | Each app's `index.css`, under its own rules | The `--brand-*` ramp is unchanged; the rest is new |
 
