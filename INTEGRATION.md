@@ -439,7 +439,7 @@ A learner scans a filled OMR sheet and gets marks for it. Owned by `qbank-learne
 - **Question numbers** are the paper's own. A question left out of marking still takes its number, so the app maps each printed number to its place in the quiz.
 - **Two rank lists a paper.** `?list=timed|omr`, with `standsOn` for the caller's own. The first ranked attempt of either kind is final.
 - **The QFoundry ID** (`registrationId`) is 6 digits and unique, and is the register number on the sheet. Accounts made before get a new one from `pnpm run users:shorten-ids` in `qbank-api`.
-- **Enum and flag seams.** `paperAttemptMode` gains `omr` (mirrored by the learner app, listed by the admin and the writer). The flag `omr-capture`, off to begin with, hides the ways in and gates nothing.
+- **Enum and flag seams.** `paperAttemptMode` gains `omr` (mirrored by the learner app, listed by the admin and the writer). The flag `omr-capture`, off to begin with, hides the ways in and gates nothing. The flag `omr-camera`, on to begin with, switches the camera alone: off, the learner app takes uploaded photos only. Its fallback in the app is `true`, so either side may deploy first.
 - **The blank sheet** is a learner's download too: `omr: 'with' | 'only'` on `POST /papers/:id/downloads/*`.
 - **Deploy order.** The API, then the learner app straight after: `isFirstTimed` became `isFirstRanked` on the submit's reply.
 
