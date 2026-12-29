@@ -1,6 +1,6 @@
 # Handover: OMR capture, the phone check
 
-The build is done and waits for the owner's word to commit. What is left needs real paper and real phones. Once it is committed and the stack's `api`, `web` and `learner` images are rebuilt, print the sheets, shade them, photograph them, then paste this into a new session:
+The build is done, merged into the trunks and on the local stack (2026-12-29). What is left needs real paper and real phones. Print the sheets, shade them, photograph them, then paste this into a new session:
 
 > Do the open boxes of `qbank-learner/docs/roadmaps/omr-capture.md`: the test set of real prints and the phone checks. Read that roadmap, `qbank-learner/docs/features/omr-capture.md` and decision `qbank-api/doc/decisions/0107-omr-capture.md` first.
 >
