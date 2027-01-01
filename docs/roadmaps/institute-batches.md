@@ -1,8 +1,7 @@
 # Batches for institutes: the order of work
 
-> **Status: roadmap 1 (Hub) complete, merged into the trunks 2027-01-01. Now: roadmap 2 (Academy
-> look), its API built 2027-01-01; next its Phase 2, Studio and the learner app.** The branch stays
-> for the roadmaps after it.
+> **Status: roadmap 1 (Hub) complete, merged into the trunks 2027-01-01. Roadmap 2 (Academy look)
+> built 2027-01-01, on the branch, not merged. Next: roadmap 3 (Batches and students), its Phase 0.**
 >
 > **One roadmap at a time, in this order, and one phase at a time inside it.** Do the phase asked
 > for, tick its boxes, commit, rebuild the batches stack, say what to look at, and stop.
@@ -14,8 +13,8 @@ settled again, built, looked at and finished before the next one starts.
 | # | Roadmap | What it gives | Needs | Status |
 |---|---|---|---|---|
 | 1 | [Hub tab](../../qbank-learner/docs/roadmaps/hub-tab.md) | The learner app's fifth tab: everything that is the learner's own in one place | nothing | Complete, merged 2027-01-01 |
-| 2 | [Academy look](../../qbank-api/doc/roadmaps/academy-look.md) | One logo, background, line and contact for an institute, the same wherever a student meets it | nothing | Phase 1, the API, built 2027-01-01; next Phase 2, Studio and the learner app |
-| 3 | [Batches and students](../../qbank-api/doc/roadmaps/batches-and-students.md) | Batches, invite links, joining, importing a list, the learner's batch page | 1, 2 | Waiting |
+| 2 | [Academy look](../../qbank-api/doc/roadmaps/academy-look.md) | One logo, background, line and contact for an institute, the same wherever a student meets it | nothing | Built 2027-01-01, on the branch; the merge is the owner's word |
+| 3 | [Batches and students](../../qbank-api/doc/roadmaps/batches-and-students.md) | Batches, invite links, joining, importing a list, the learner's batch page | 1, 2 | Next, its Phase 0 |
 | 4 | [Batch fees](../../qbank-api/doc/roadmaps/batch-fees.md) | Pay first, or join and then pay; proofs checked by hand; receipts | 3 | Waiting |
 | 5 | [Batch tests](../../qbank-api/doc/roadmaps/batch-tests.md) | Tests given to batches, opening hours, held results, ranks, test series | 3 | Waiting |
 | 6 | [Batch materials and announcements](../../qbank-api/doc/roadmaps/batch-materials-and-announcements.md) | PDFs, links, notes and messages for a batch | 3 | Waiting |

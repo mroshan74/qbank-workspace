@@ -505,7 +505,7 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 
 ### Institute page contract (0109)
 
-**Status: the API built (2027-01-01); Studio and the learner app are Phase 2 of [qbank-api/doc/roadmaps/academy-look.md](qbank-api/doc/roadmaps/academy-look.md).** Decision [0109](qbank-api/doc/decisions/0109-institute-page-and-its-look.md). An institute sets one look in Studio, and its page at `prep.qfoundry.in/a/<link>` shows it to anyone.
+**Status: built in the API, Studio and the learner app (2027-01-01), [qbank-api/doc/roadmaps/academy-look.md](qbank-api/doc/roadmaps/academy-look.md); not pushed.** Decision [0109](qbank-api/doc/decisions/0109-institute-page-and-its-look.md). An institute sets one look in Studio, and its page at `prep.qfoundry.in/a/<link>` shows it to anyone.
 
 - **Endpoint seam.**
 
@@ -522,9 +522,12 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 
 - **A picture's `url` is a path that starts with `/api/`**, and may answer with a redirect. An app whose API is at another origin in development puts that origin in front.
 - **One answer for every link that opens nothing:** 404 "This page is not available", on the page and on following. An app never says which of unknown, paused or removed it is.
-- **Enum seam.** `organizationColour` (blue, cyan, green, orange, red, pink, violet, gray) and `logoBackdrop` (white, dark) on `/api/config`. Each app draws its own shade of a colour in each theme. Mirrored by the admin and the learner app in Phase 2; listed as not mirrored in the writer.
+- **Enum seam.** `organizationColour` (blue, cyan, green, orange, red, pink, violet, gray) and `logoBackdrop` (white, dark) on `/api/config`. Each app draws its own shade of a colour in each theme. Mirrored by the admin and the learner app; listed as not mirrored in the writer.
 - **Permission seam: nothing new.**
-- **Start parameter.** `a_<link>` beside `p_<paperId>` ("One grammar, parsed on both sides", under the Telegram Mini App). The API has both halves in `qbank-api/src/common/telegram-start-param.ts`; `qbank-learner/src/lib/platform/launch.js` gains it in Phase 2.
+- **Start parameter.** `a_<link>` beside `p_<paperId>` ("One grammar, parsed on both sides", under the Telegram Mini App). The API has both halves in `qbank-api/src/common/telegram-start-param.ts`; the learner app reads it in `qbank-learner/src/lib/platform/launch.js`.
+- **nginx seam.** A picture is an `/api/` address that ends in `.png` or `.jpg`, so each app's static-file rule must leave `/api/` alone, or it answers 404. Both do since 2027-01-01; only a built image shows it, never `pnpm dev`. `qbank-writer`'s rule does not, and serves no such address.
+- **Studio's preview is a copy of the learner app's header and landing** (`qbank-admin/src/pages/settings/sections/organization/branding/components/page-preview/`). Change `InstituteHeader`, `Landing` or the eight colours in the learner app, and change the preview in the same change.
+- **Studio hands out the learner app's address**: `VITE_LEARNER_URL`, a build argument of the admin's image, production's by default.
 - **A website is kept as it was typed**, so it may have no `https://`: the app adds it to the link and not to the text. A phone is 10 digits. A Telegram channel has its `@`.
 - **Copy seam.** API messages shown as they are: the upload's refusals, "Enter a 10-digit number.", "Enter a web address, like abcpsc.in.", "Start with @, like @yourchannel.", "This picture is no longer here. Choose it again.", "This page is not available".
 - **Deploy order.** The API, then the admin straight after: until then Studio's Logo address box still saves and does nothing, and a logo that was a typed address is gone until one is uploaded. Then the learner app.
