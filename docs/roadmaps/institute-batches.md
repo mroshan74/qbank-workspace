@@ -1,7 +1,8 @@
 # Batches for institutes: the order of work
 
-> **Status: roadmap 1 (Hub) complete, merged into the trunks 2027-01-01. Next: roadmap 2 (Academy
-> look), its Phase 0.** The branch stays for the roadmaps after it.
+> **Status: roadmap 1 (Hub) complete, merged into the trunks 2027-01-01. Now: roadmap 2 (Academy
+> look), its boards drawn and waiting for the owner's confirmation.** The branch stays for the
+> roadmaps after it.
 >
 > **One roadmap at a time, in this order, and one phase at a time inside it.** Do the phase asked
 > for, tick its boxes, commit, rebuild the batches stack, say what to look at, and stop.
@@ -13,7 +14,7 @@ settled again, built, looked at and finished before the next one starts.
 | # | Roadmap | What it gives | Needs | Status |
 |---|---|---|---|---|
 | 1 | [Hub tab](../../qbank-learner/docs/roadmaps/hub-tab.md) | The learner app's fifth tab: everything that is the learner's own in one place | nothing | Complete, merged 2027-01-01 |
-| 2 | [Academy look](../../qbank-api/doc/roadmaps/academy-look.md) | One logo, background, line and contact for an institute, the same wherever a student meets it | nothing | Phase 0, next |
+| 2 | [Academy look](../../qbank-api/doc/roadmaps/academy-look.md) | One logo, background, line and contact for an institute, the same wherever a student meets it | nothing | Phase 0 drawn, waiting for the owner's confirmation |
 | 3 | [Batches and students](../../qbank-api/doc/roadmaps/batches-and-students.md) | Batches, invite links, joining, importing a list, the learner's batch page | 1, 2 | Waiting |
 | 4 | [Batch fees](../../qbank-api/doc/roadmaps/batch-fees.md) | Pay first, or join and then pay; proofs checked by hand; receipts | 3 | Waiting |
 | 5 | [Batch tests](../../qbank-api/doc/roadmaps/batch-tests.md) | Tests given to batches, opening hours, held results, ranks, test series | 3 | Waiting |
@@ -44,7 +45,7 @@ Each phase ends with a handover prompt in [handover/](handover/).
 
 ## The boards
 
-- **Batches for institutes**, 59 boards, private: https://claude.ai/artifact/UmYMdkCCE7FgruZxfn62S5. Read its Workflow page first.
+- **Batches for institutes**, 64 boards, private: https://claude.ai/artifact/UmYMdkCCE7FgruZxfn62S5. Read its Workflow page first.
 - **The learner app**: https://claude.ai/artifact/DVw6HLmY36kDmJ4h31Yyjb#page-batches-hub, the page
   "Hub, batches and own bot".
 - Both are drawn from `scratchpads/batch-boards/` here, which git ignores.
