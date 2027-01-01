@@ -1,11 +1,11 @@
 # Handover: Academy look, Phase 1 (the API)
 
-Paste this to start the next session, once the boards are confirmed.
+Paste this to start the next session. The boards were confirmed on 2027-01-01.
 
 ```
 Build the academy's look in the API: Phase 1 of qbank-api/doc/roadmaps/academy-look.md, roadmap 2 of 8
-in docs/roadmaps/institute-batches.md. Read both first. I confirm Phase 0, decisions 12 to 22
-included: tick its last box. Build what the decisions say, and ask me only if something cannot be
+in docs/roadmaps/institute-batches.md. Read both first. Phase 0 is confirmed. Build what the
+decisions say, and ask me only if something cannot be
 built that way.
 
 The boards, for what each answer has to carry: Studio's at
