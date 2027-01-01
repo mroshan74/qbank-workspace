@@ -176,7 +176,7 @@ Two commits in two repos; the admin's is **pushed only after the homepage is liv
 - [x] Logos: `logo-only-*.webp` (homepage, admin), `logo-only-*.png` (writer `AppLogo.jsx`), the learner's unused `logo-only-white-80.webp` (delete or use); login backgrounds if the look changes. *Done 2026-11-17. Homepage: `PublicLogo` shows the colour mark in light mode and the white one in dark and black. Admin: new marks in `LogoItem` and `BrandLogo`, the name in ExtraBold rather than capitals, `og-image.png` from the Studio image. Writer: the 1024px PNGs `AppLogo` draws, pulled 1px rather than 5px. The admin and writer sign-in screens share one lockup (40px mark, 22px text, the name ExtraBold, the role Medium and lighter). Learner: the unused webp deleted; its screens carry no logo by design. The login backgrounds are unchanged: the look did not call for new ones.*
 - [ ] Mailboxes `support@` and `privacy@qfoundry.in` exist and are read before the pages naming them go live.
 - [ ] When a legal entity is registered, one sentence in the homepage's Terms names it as the owner (decision 4); until then the page says QFoundry.
-- [ ] Social handles registered or decided, then filled in `qbank-homepage/src/lib/site.js`.
+- [ ] Social handles registered or decided, then filled in `qbank-homepage/src/lib/site.js`. Telegram done 2027-01-01: `@qfoundry`, the account clients write to, and the channel `@qfoundry_updates`. X and Instagram remain.
 - [ ] SMS sender header: Message Central owns the code text; the header a learner sees is the vendor account's. Check the first `prep` sign-in; a branded header is a DLT registration outside code.
 - [ ] Optional: Search Console for `qfoundry.in`, submit `sitemap.xml`.
 
