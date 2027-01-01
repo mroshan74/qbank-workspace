@@ -503,6 +503,32 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 - **Privacy copy.** The learner Privacy Notice has a new section, "Following an institute". The homepage's organization rules say the same since 2026-11-15 (a learner who opens a share link follows the organization; the organization is told how many, never who), beside a new "Learner details you receive" section for consented leads (`qbank-homepage/docs/roadmaps/learner-telegram-leads-marketing.md`, Phase 7).
 - **Deploy order.** The API first: an older learner build ignores the two new fields on the share context, and its learners are followed all the same, which only shows once the newer app is deployed. Then the learner app and the admin, in either order.
 
+### Institute page contract (0109)
+
+**Status: the API built (2027-01-01); Studio and the learner app are Phase 2 of [qbank-api/doc/roadmaps/academy-look.md](qbank-api/doc/roadmaps/academy-look.md).** Decision [0109](qbank-api/doc/decisions/0109-institute-page-and-its-look.md). An institute sets one look in Studio, and its page at `prep.qfoundry.in/a/<link>` shows it to anyone.
+
+- **Endpoint seam.**
+
+  | Route | Who | What |
+  |---|---|---|
+  | `POST /organizations/:id/pictures` | `organization:update` | Multipart `file`, `kind` (`logo`, `background`), `x` and `y` (where a background is cut, 0 to 1, as CSS `object-position` counts). Answers `{ file, url, fileName, width, height, backdrop }`; shown to nobody until saved. |
+  | `PATCH /organizations/:id` | `organization:update` | `branding: { displayName, line, about, contact: { address, hours, phone, isOnWhatsapp, website, telegram }, logo: { file } \| null, background: { file } \| { colour } \| null }`. Left out is kept, empty clears, null removes. `slug` is the superadmin's alone. |
+  | `GET /organizations/:id`, `/me` | as before | `branding` answers the whole look with each picture's file and name; `slug`, `formerSlugs`. `branding.logoUrl` is now the uploaded logo's address and is never sent. |
+  | `GET /public/institutes/:link` | anyone | `{ name, logo: { url, backdrop }, background: { url, colour }, line, about, contact }`, each but the name null when not set. |
+  | `GET /public/institute-pictures/:file` | anyone | A picture, from the `url` above. |
+  | `POST /papers/me/organizations` `{ link }` | `paper:read` | The learner follows it: `{ organizationId, organizationName, following, newlyFollowed }`. |
+  | `GET /papers/me/organizations`, `/papers/organizations/:id/published` | as before | The list gains `logo` and `background`; the page's `organization` gains the whole look. |
+  | `GET /telegram/page-link` | `organization:read` | `{ url }`, the page's address inside Telegram, or null. |
+
+- **A picture's `url` is a path that starts with `/api/`**, and may answer with a redirect. An app whose API is at another origin in development puts that origin in front.
+- **One answer for every link that opens nothing:** 404 "This page is not available", on the page and on following. An app never says which of unknown, paused or removed it is.
+- **Enum seam.** `organizationColour` (blue, cyan, green, orange, red, pink, violet, gray) and `logoBackdrop` (white, dark) on `/api/config`. Each app draws its own shade of a colour in each theme. Mirrored by the admin and the learner app in Phase 2; listed as not mirrored in the writer.
+- **Permission seam: nothing new.**
+- **Start parameter.** `a_<link>` beside `p_<paperId>` ("One grammar, parsed on both sides", under the Telegram Mini App). The API has both halves in `qbank-api/src/common/telegram-start-param.ts`; `qbank-learner/src/lib/platform/launch.js` gains it in Phase 2.
+- **A website is kept as it was typed**, so it may have no `https://`: the app adds it to the link and not to the text. A phone is 10 digits. A Telegram channel has its `@`.
+- **Copy seam.** API messages shown as they are: the upload's refusals, "Enter a 10-digit number.", "Enter a web address, like abcpsc.in.", "Start with @, like @yourchannel.", "This picture is no longer here. Choose it again.", "This page is not available".
+- **Deploy order.** The API, then the admin straight after: until then Studio's Logo address box still saves and does nothing, and a logo that was a typed address is gone until one is uploaded. Then the learner app.
+
 ### A learner's own details (`PATCH /users/me`, 2026-11-14)
 
 **Status: built in the API and the learner app (2026-11-14), verified on the prod-parity stack.** Phase 15 of [qbank-learner/docs/roadmaps/telegram-ui-revamp.md](qbank-learner/docs/roadmaps/telegram-ui-revamp.md) (Profile).
@@ -654,7 +680,7 @@ The first screens that show a learner other learners. Owned by `qbank-api` (`src
 
 **Status: built in the API and the learner app (2026-11-12), verified on the prod-parity stack against a stand-in bot (probe 20 of 20 with the switch on and off; browser walk 17 of 17). A post in a real channel, opened on a phone, is owed, and needs the BotFather step below.** Phase 5 of [qbank-learner/docs/roadmaps/telegram-learner-app.md](qbank-learner/docs/roadmaps/telegram-learner-app.md).
 
-- **One grammar, parsed on both sides.** A Telegram start parameter that names a paper is `p_<paperId>` or `p_<paperId>_<ref>`: 24 hex characters, then optionally the ten-character share token. The API builds and parses it in `qbank-api/src/common/telegram-start-param.ts`; the learner app parses it in `qbank-learner/src/lib/platform/launch.js` (`parseStartParam`, `startParamPath`). **Change both or neither.** The learner's `pnpm check:telegram` and the API's `probe:telegram-bot-chat` each hold their own side.
+- **One grammar, parsed on both sides.** A Telegram start parameter that names a paper is `p_<paperId>` or `p_<paperId>_<ref>`: 24 hex characters, then optionally the ten-character share token. The API builds and parses it in `qbank-api/src/common/telegram-start-param.ts`; the learner app parses it in `qbank-learner/src/lib/platform/launch.js` (`parseStartParam`, `startParamPath`). **Change both or neither.** The learner's `pnpm check:telegram` and the API's `probe:telegram-bot-chat` each hold their own side. An institute's page is `a_<link>`, a slug of at most 60 characters ("Institute page contract (0109)").
 - **The learner app now writes that grammar too** (learner roadmap Phase 15). Sharing a paper from inside Telegram builds `https://t.me/<bot>?startapp=p_<paperId>[_<ref>]` from the `botUrl` on `GET /papers/me/telegram` (`paperStartParam` in `qbank-learner/src/lib/share.js`). So there are three writers of one grammar: the API's posts, the bot's own buttons and the learner app's Share. `pnpm check:telegram` in the learner holds its writer and its reader together; a change of the grammar is still both repos or neither. A shared link is only as good as the bot's Main Mini App: where that is not set in BotFather, `startapp` opens the bot's chat, not the paper.
 - **What the learner app does with it.** Before React renders, a launch whose `start_param` names a paper has its address moved to `/papers/<paperId>?ref=<ref>`, exactly what a share link opens. Everything after that (the sign-in detour, the consent question, the download's credit) reads `?ref=` as it always has, so a post opened inside Telegram is counted on the same share link as one opened in a browser. Once per launch; a reload does not put the learner back on the paper.
 - **What the bot does.** A learner who writes to the bot gets a welcome and a button into the app; `/start p_<paperId>[_<ref>]` gets a button to that paper. A staff member's one-time channel code is still tried first, so connecting a channel is unchanged. `/help` carries the channel instructions.
