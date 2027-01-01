@@ -1,6 +1,6 @@
 # Handover: Academy look, Phase 0 (refine and draw)
 
-Paste this to start the next session, once the Hub tab has had your look.
+Paste this to start the next session.
 
 ```
 Start the academy's look: Phase 0 of qbank-api/doc/roadmaps/academy-look.md, roadmap 2 of 8 in
@@ -23,7 +23,9 @@ This phase is refine and draw. Write no app code.
 Since the Hub tab was built: an institute's page is opened from Hub, Connections, Following, and
 lights Hub.
 
-The repos are on the branch institute-batches-2027-01. Do not touch, restart or rebuild the main stack
+The Hub tab is merged into the trunks. The root, qbank-api, qbank-learner and qbank-deploy stay on the
+branch institute-batches-2027-01, which is level with them; qbank-admin is on master and joins the
+branch in Phase 2. Do not touch, restart or rebuild the main stack
 (8080 to 8083): the PDF import review is on it. The stack for this work is
 qbank-deploy/scripts/batches.sh (Studio 8090, learner 8091). Never let a script reach /auth/mobile/*.
 Commit when the phase is done. Push nothing.
