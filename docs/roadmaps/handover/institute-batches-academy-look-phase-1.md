@@ -4,7 +4,7 @@ Paste this to start the next session, once the boards are confirmed.
 
 ```
 Build the academy's look in the API: Phase 1 of qbank-api/doc/roadmaps/academy-look.md, roadmap 2 of 8
-in docs/roadmaps/institute-batches.md. Read both first. I confirm Phase 0, decisions 12 to 21
+in docs/roadmaps/institute-batches.md. Read both first. I confirm Phase 0, decisions 12 to 22
 included: tick its last box. Build what the decisions say, and ask me only if something cannot be
 built that way.
 
